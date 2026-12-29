@@ -85,13 +85,46 @@ button.go{background:var(--fg);color:var(--bg);border-color:var(--fg);font-weigh
 .conf{position:fixed;top:-20px;width:9px;height:14px;background:var(--fg);border:1.5px solid var(--bg);outline:1px solid var(--fg);pointer-events:none;animation:fall 2.4s ease-in forwards;z-index:9}
 @keyframes fall{to{transform:translateY(110vh) rotate(620deg)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.conf{display:none}}
-.quatre .seg{display:grid;grid-template-columns:1fr 1fr}
+.ic{width:34px;height:34px;flex:none}
+button{border-width:2px;box-shadow:0 5px 0 var(--line)}button:active{transform:translateY(3px);box-shadow:none}
+button.go,.seg button.go{background:var(--acc);color:var(--on);border-color:var(--acc)}
+.menu button.row,button.row{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:10px;min-height:64px}
+.menu button.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}.menu button.on::after{content:"✓";margin-left:auto;font-weight:800}
+.dot{width:30px;height:30px;border-radius:50%;border:2px solid var(--fg);flex:none}
+.av{background:none}.av svg{width:100%;height:100%}.a.on{background:var(--acc);color:var(--on);border-color:var(--acc)}
+main{padding-bottom:110px}
+.big .av{display:block;width:140px;height:150px;margin:auto}
+.pick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.pick button{padding:6px;display:grid;place-items:center}.pick button.on{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}.pick .av{width:48px;height:52px}
+nav{position:fixed;z-index:5;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:4px;background:var(--bg);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
+nav button{max-width:110px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px;border:0;background:none;box-shadow:none;font-size:.74rem}nav button.on{background:var(--card);color:var(--fg)}
 </style>
 <canvas id="bg" aria-hidden="true"></canvas><div id="veil"></div>
 <main id="app"></main>
+<nav id="tabs" hidden></nav>
 <div id="modal" role="dialog" aria-modal="true" hidden></div>
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.4/dist/mqtt.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script>
+// Pour créer un thème : copie une ligne, change le nom, l'id et les couleurs.
+// [id, nom, sombre, fond, texte, texte discret, cartes, accent, texte sur accent]
+window.THEMES=[
+["dark","Nuit",1,"#0b0b10","#f7f6f2","#b4b2bd","#191922e6","#ffd23f","#111111"],
+["light","Papier",0,"#f4f3f0","#111111","#55534f","#ffffffe6","#111111","#ffffff"],
+["neon","Néon",1,"#12052b","#f6edff","#c3a9e8","#241046e6","#2ef2c8","#0b0320"],
+["enfer","Enfer",1,"#1a0505","#fff0e8","#e0a89a","#300b0be6","#ff5a2b","#160303"],
+["bonbon","Bonbon",0,"#ffe3ef","#3a0d27","#85476a","#fff7fbe6","#d6186f","#ffffff"],
+["foret","Forêt",1,"#071a12","#eefbe9","#a3c7a8","#0f2b1fe6","#b6f24a","#0b1a05"]];
+</script>
+<script>
+// Ajoute tes cartes ici. q = phrases à compléter (avec _), a = réponses.
+window.PLUS={
+n:{q:["de ramener _ comme cavalier à un enterrement","de confondre les cendres de mamie avec _","de dire « c'est ce qu'il aurait voulu » en sortant _","de débrancher papy pour brancher _","de glisser dans le cercueil, en dernier cadeau, _","de pleurer devant le notaire en apprenant qu'on n'hérite que de _","de filmer une story joyeuse avec, derrière, _","de se faire virer des pompes funèbres à cause de _","de mettre sur Vinted, avant que le corps soit froid, _","de répondre « bon débarras » en découvrant _","de finir en fait divers à cause de _","de choisir comme dernières volontés _","de faire passer pour un tragique accident _","de réclamer au mourant, juste avant la fin, _"],
+a:["le dentier encore tiède de mamie","papy en format sachet de soupe","un héritage qui arrive beaucoup trop lentement","le pacemaker revendu « très peu servi »","une urne utilisée comme shaker","la jambe de bois de tonton en pied de lampe","un défunt qui pète pendant la minute de silence","la maîtresse, la femme et l'autre maîtresse au premier rang","un « bisous » tapé sur l'avis de décès","le code de la carte bleue, emporté dans la tombe","une grand-mère congelée pour continuer à toucher sa retraite","un cercueil acheté sur Temu","le fossoyeur payé en tickets-restaurant","un crématorium qui propose l'option « bien cuit »","le rein d'un ami, emprunté sans rendez-vous","une chorale qui se trompe et chante « Joyeux anniversaire »","le chat qui a commencé à manger son maître","un donneur d'organes pas tout à fait d'accord","les condoléances générées par une IA","un testament qui lègue tout au caniche","le voisin retrouvé grâce à l'odeur","un barbecue organisé juste à côté du crématorium","une plaque « Enfin tranquille » offerte par la veuve","le porteur de cercueil qui a une crampe","un héritier qui teste les freins de la voiture de papa","la cagnotte Leetchi pour un tueur à gages","un dernier repas réchauffé au micro-ondes","l'ex qui danse sur la tombe avec une enceinte","un chirurgien qui cherche sa montre après l'opération","le slip du défunt, mis aux enchères"]},
+h:{q:["de hurler le prénom de son ex en découvrant _","de demander une note sur dix après _","d'expliquer aux pompiers la présence de _","de laisser un avis Google sur _","de mettre en pause le match pour _","d'envoyer à sa mère, par erreur, la photo de _","de faire une présentation PowerPoint sur _","de remercier chaleureusement _"],
+a:["un zizi qui penche à gauche par conviction politique","une vulve que personne n'a su localiser sur le plan","des préliminaires avec les ongles de pieds longs","un orgasme qui finit en crise de fou rire","le sextoy des parents, trouvé par accident","une fellation interrompue par un éternuement","un « c'est déjà dedans ? » fatal","des capotes XXL achetées par pur optimisme","une sextape avec le chien qui regarde fixement","un cunni fait avec l'application d'un essuie-glace","une bite molle mais pleine de bonne volonté","du piment sur les doigts juste avant les caresses","un pet vaginal en plein silence","une fessée qui déclenche l'alarme incendie"]},
+f:{q:["de vendre son petit frère contre _","de porter plainte contre _","de demander en mariage _"],a:["la moustache de mamie","un slip oublié à la piscine","le prout qu'on accuse le chien d'avoir fait","une crotte de nez de collection","tonton coincé dans le toboggan"]},
+p:{q:["de vomir avec élégance sur _","de texter son ex pour parler de _"],a:["un vigile qui dit « pas avec ces chaussures »","la dignité perdue au troisième shot","une gastro pendant un premier rendez-vous","le compte en banque après les soldes"]}};
+</script>
 <script>
 const QF=["de se mettre à pleurer devant _","de dépenser tout son salaire dans _","de se disputer très sérieusement avec _","de rater son train pour _","d'oublier _ dans le bus","de devenir célèbre avec _","d'emporter _ sur une île déserte","de parler pendant une heure avec _","de se faire renvoyer pour avoir apporté _ au travail","de cacher _ sous son lit","de se cacher derrière _","de s'endormir sur _","de publier une vidéo de dix minutes sur _","de commander _ au restaurant","de survivre à une invasion de zombies avec seulement _","de casser _ et d'accuser quelqu'un d'autre","de mettre _ dans la machine à laver","de chanter une sérénade pour _","de se faire arnaquer en achetant _","d'adopter _ sans prévenir personne","d'offrir _ à Noël en pensant faire plaisir","de se perdre en suivant _","de passer à la télé avec _","de se lever à 5 h du matin pour _","de rapporter _ de ses vacances","de faire un discours ému sur _","de collectionner en secret _ (au moins douze)","de traverser toute la ville pour _","de fonder une entreprise qui vend _","de prendre en photo _ sous tous les angles","de se vanter pendant des semaines d'avoir vu _","de mettre le feu à la cuisine en préparant _"];
 const QA=["d'envoyer à son ex un long message sur _","de finir la soirée en serrant dans ses bras _","de se réveiller un dimanche avec _","de quitter quelqu'un pour _","d'inviter son patron pour lui montrer _","de mentir sur son CV en inventant _","de séduire quelqu'un en lui parlant sur _","de se marier à Las Vegas avec _","d'espionner toute la nuit _ sur les réseaux","de finir au poste pour avoir volé _","d'annuler un rendez-vous pour _","de déclarer sa flamme à 3 h du matin pour _","de danser sur une table avec _","de claquer son PEL dans _","de présenter à ses parents _","de prétexter _ pour ne pas venir à la soirée","de répondre « toi aussi » après avoir reçu _","de lancer un podcast sur _","de se faire tatouer _","de demander à être remboursé pour _"];
@@ -99,12 +132,17 @@ const AF=["un pigeon très agressif","une raclette en plein mois d'août","la t�
 const AA=["son ex à 2 h du matin","un date qui parle de ses cryptos","une gueule de bois historique","le collègue qui répond à tous","un message envoyé à la mauvaise personne","la belle-mère","un crush de la boulangerie","une photo floue de soirée","le videur de la boîte","un kebab à 5 h du matin","la conseillère de la banque","un PowerPoint sur ses anciennes relations","une application de rencontre","le vocal de sept minutes","une réunion qui aurait pu être un mail","un « vu » sans réponse","le découvert du 12 du mois","une bouteille de rosé tiède","le témoin ivre du mariage","un horoscope très précis","le coloc qui ne fait jamais la vaisselle","une story supprimée trop tard","un slow gênant","le Vinted de sa sœur","une excuse beaucoup trop détaillée","un coach en développement personnel","la playlist de rupture","un faux accent italien","une résolution du 1er janvier","le livreur qu'on tutoie déjà","des lunettes de soleil à l'intérieur","un ami qui « connaît le patron »","une coupe de cheveux impulsive","le mariage d'un inconnu","un tableau Excel pour les vacances","la mère de son ex","un jacuzzi gonflable","une dette de trois euros","le selfie dans l'ascenseur","un frigo avec seulement de la moutarde","le stagiaire très motivé","une chemise hawaïenne","un « il faut qu'on parle »","une carte fidélité de fast-food","le groupe « anniversaire surprise »","un saxophoniste de rue","la géolocalisation restée activée","une sieste de quatre heures","un tonton qui raconte 1998","le code promo d'un influenceur"];
 const QH=["de crier _ au moment de jouir","de se faire surprendre en pleine action avec _","de finir à poil devant _","de s'envoyer en l'air dans les toilettes d'un bar avec _","d'envoyer un nude avec en arrière-plan _","de simuler pour vite retrouver _","de cacher dans sa table de nuit _","de ruiner un plan à trois avec _","de perdre toute envie en découvrant _","de choisir comme mot de sécurité _","d'avoir comme fantasme secret _","de s'arrêter en plein acte pour regarder _","de quitter un plan cul pour _","de coucher pour obtenir _","d'apporter au lit _","de s'exciter tout seul devant _","de se filmer au lit avec _","de débarquer au boulot avec _","de raconter à table, sans aucune gêne, _","de finir aux urgences à cause d'une histoire impliquant _","de lâcher tout son salaire pour _","de gémir de plaisir devant _","de se vanter au lit d'avoir essayé _","de rompre par texto à cause d'un détail comme _","de demander avec beaucoup de politesse _","d'oublier chez son coup d'un soir _","de pimenter son couple avec _","de se réveiller en repensant avec honte à _","de mettre dans son profil de rencontre qu'on adore _","d'offrir à la Saint-Valentin _"];
 const AH=["un sextoy qui vibre encore","un préservatif goût banane","des menottes en moumoute rose","un string léopard","un plan à trois qui finit à deux","le meilleur ami de son ex","un vibro connecté au Wi-Fi de la maison","une fessée à la spatule","un nude envoyé au groupe du boulot","un coup d'un soir qui ne veut plus partir","trente secondes chrono","une panne d'érection","un orgasme totalement simulé","un suçon de la taille d'une pizza","les chaussettes gardées pendant l'acte","un tube de lubrifiant chauffant","un gode dans le sac à main","une levrette interrompue par le livreur","un cunni qui dure depuis beaucoup trop longtemps","une pipe au goût de kebab","des préliminaires de quatre secondes","un « c'est la première fois que ça m'arrive »","une sextape filmée à la verticale","un poil coincé entre les dents","une poupée gonflable crevée","un compte OnlyFans de pieds","le voisin qui tape au mur","une paire de fesses sur la photocopieuse","un caleçon troué à un endroit stratégique","une capote introuvable après l'action","un massage « avec finition »","une bite dessinée sur le front","un gémissement qui ressemble à un klaxon","une position trouvée sur un tuto douteux","un plan cul enregistré sous « Plombier »","de la chantilly au mauvais endroit","une crampe en pleine action","un lit qui s'effondre","une photo de pénis floue à 4 h du matin","des tétons qui pointent en réunion","un pet au moment de la pénétration","un historique porno très précis","un plug anal à paillettes","une gaule du matin","un kamasutra annoté au Stabilo","une branlette express aux toilettes du bureau","un « t'as fini ? » très gênant","un porno avec un vrai scénario","la sonnette juste avant l'orgasme","un tanga oublié dans la boîte à gants","une partie de jambes en l'air sur une aire d'autoroute","un orgasme sur la machine à laver en mode essorage","un plan cul qui parle déjà mariage","un téton percé qui s'accroche au pull","des cris qui réveillent tout l'immeuble","une galoche avec beaucoup trop de langue","un 69 avec trente centimètres d'écart","un zizi très timide","des couilles qui collent en plein été","un cul qui claque","un maillot intégral en forme d'éclair","une éjaculation précoce parfaitement assumée","un vibro allumé en pleine visio","une partie de sexe sur le bureau du chef","un fantasme sur le technicien de la fibre","la culotte de la veille","un dirty talk bourré de fautes","un « insulte-moi » pris beaucoup trop au sérieux","une douche à deux avec un seul jet d'eau chaude","une capote périmée dans le portefeuille","une bouche pleine au moment de répondre au téléphone","un ex nettement meilleur au lit","la taille, qui finalement compte","un doigt qui s'est trompé de trou","une odeur de pieds en pleine action","un strip-tease qui finit par une chute","des fesses marquées par le siège des toilettes","un boxer « Joyeux Noël » en plein juillet","un sexe épilé à la cire froide","une nuit torride sur un matelas gonflable","un suçoir à clitoris en panne de batterie","une érection pendant le cours de yoga","des menottes dont on a perdu la clé","un soutien-gorge qui refuse de s'ouvrir","une sodomie négociée comme un contrat"];
-const QN=["de rire aux éclats à un enterrement devant _", "de se battre avec toute la famille pour hériter de _", "de demander à être enterré avec _", "de cacher un corps derrière _", "de survivre à la fin du monde en sacrifiant _", "de mourir bêtement en essayant de sauver _", "de vendre aux enchères _ avant même la fin des obsèques", "de hanter pour l'éternité _", "de remplacer l'éloge funèbre par un exposé sur _", "de présenter comme alibi _", "de faire disparaître les preuves avec _", "de prendre un selfie au cimetière avec _", "de léguer à toute sa famille _", "de jeter hors du canot de sauvetage _", "de manger en premier, sur une île déserte, _", "de rejoindre une secte qui vénère _", "de renverser les cendres de papy sur _", "de gâcher une veillée funèbre avec _", "de finir dans un documentaire criminel à cause d'une histoire avec _", "de pleurer davantage pour _ que pour un proche", "de faire mourir d'ennui _", "de graver sur sa tombe un hommage à _", "de devenir un méchant de film à cause d'une contrariété impliquant _", "de fêter un héritage en achetant _", "d'ouvrir la porte de la cave en pleine nuit pour aller voir _", "de négocier avec la Mort en lui proposant _", "de demander le code du Wi-Fi en pleine cérémonie devant _", "de partir le premier dans un film d'horreur à cause d'une envie de voir _", "de garder dans son congélateur _", "d'inviter à ses propres funérailles _"];
-const AN=["l'urne de papy", "un cercueil une taille trop petit", "l'héritage de tata Josiane", "une pelle toute neuve", "trois rouleaux de ruban adhésif", "un alibi en carton", "la Faucheuse en arrêt maladie", "un croque-mort hilare", "un testament raturé au feutre", "une tombe avec le Wi-Fi", "un fantôme très rancunier", "une tondeuse sans sécurité", "un parachute d'occasion", "un ascenseur qui fait un bruit bizarre", "un congélateur beaucoup trop grand", "une bâche très suspecte", "le chien qui a tout vu", "des champignons « sûrement comestibles »", "une pierre tombale avec une faute", "un héritier surprise", "une couronne de fleurs « Joyeux anniversaire »", "des cendres dans un tupperware", "une veillée funèbre avec karaoké", "un discours d'enterrement improvisé", "une assurance-vie très récente", "un témoin beaucoup trop bavard", "une secte avec carte de fidélité", "un zombie en CDI", "la fin du monde un lundi matin", "une météorite remarquablement bien visée", "une coloc avec un squelette", "un vautour très patient", "une dette que même la mort n'efface pas", "un gros bouton « ne pas appuyer »", "la photo choisie pour l'avis de décès", "un corbillard en panne", "la playlist de l'enterrement", "une ex en robe de mariée aux obsèques", "un notaire qui pouffe de rire", "un médium complètement bidon", "un GPS qui mène au ravin", "la morgue un soir de réveillon", "une dinde de Noël encore vivante", "un toast à la santé du défunt", "un cimetière à vendre sur Leboncoin", "le dernier croissant avant l'apocalypse", "un bunker avec son pire collègue", "une sorcière très susceptible", "une poupée qui cligne des yeux", "un clown dans le grenier", "une cave sans ampoule", "un « je reviens tout de suite » dans un film d'horreur", "la tronçonneuse du voisin", "une malédiction sur trois générations", "un squelette dans le placard", "la dernière place dans le canot", "une fiole étiquetée « surtout pas »", "un faire-part envoyé un peu trop tôt", "des obsèques en promotion", "la mamie qui enterre tout le monde", "un fantôme qui critique la déco", "un mort qui se réveille au pire moment", "un chèque en bois posé sur le cercueil", "une avalanche de factures", "un piranha de compagnie", "une machette de collection", "un taxidermiste trop enthousiaste", "la perruque du défunt", "un héritage composé uniquement de dettes", "un kit de survie périmé", "une tarte à la mort-aux-rats", "une autopsie en direct sur TikTok", "un enterrement de vie de garçon qui porte trop bien son nom", "la concession familiale en colocation", "un cadavre exquis, au sens propre", "une épitaphe écrite par son pire ennemi", "le karma avec un fusil à eau bénite", "un mouchoir déjà utilisé par toute l'assemblée", "une gerbe offerte par les impôts", "un arbre généalogique avec des trous suspects", "un buffet d'enterrement un peu trop réussi", "une place réservée en enfer"];
+const QN=["de monter dans un canot du Titanic avec une perruque et _", "d'avoir raté son avion le 11 septembre 2001 et d'en reparler à chaque dîner en montrant _", "de se prétendre rescapé du Titanic pour obtenir _", "de visiter Tchernobyl et d'en rapporter _", "de provoquer le prochain Tchernobyl en posant _ sur le gros bouton", "d'ouvrir à Pompéi, le jour de l'éruption, un stand de _", "de ramener la peste noire en Europe en voulant importer _", "de continuer à jouer du violon pendant le naufrage pour impressionner _", "de rassurer les dinosaures, juste avant la météorite, avec _", "de dire « Houston, on a un problème » à cause de _", "de survivre à un crash d'avion et de demander du sel avant de goûter _", "de sauver d'un naufrage _ plutôt que sa grand-mère", "de se faire passer pour mort afin d'éviter _", "de rentabiliser un enterrement en vendant _", "d'annoncer un décès en commençant par _", "d'expliquer aux enquêteurs que tout a commencé avec _", "de regarder la fin du monde en terrasse avec _", "de faire un placement de produit pour _ en plein éloge funèbre"];
+const AN=["un billet de première classe sur le Titanic, tarif dernière minute", "la porte où il y avait largement de la place pour deux", "un iceberg qui n'avait rien demandé", "une carte postale de Tchernobyl qui brille la nuit", "un troisième bras, très pratique pour applaudir", "un rat de 1347 avec toutes ses puces", "le gilet de sauvetage arraché à une mamie", "la cuisse du copilote, cuite à point", "un vol low cost avec parachute en supplément", "le doigt du mort pour déverrouiller son téléphone", "un héritage débloqué à coups d'oreiller", "papy mort depuis mardi, toujours devant sa télé", "le respirateur de tonton branché sur la multiprise de la raclette", "une tête dans le frigo qui prend toute la place", "des cendres sniffées par erreur", "un corps qui ne rentre pas dans le coffre de la Twingo", "la veuve qui demande à payer le cercueil en quatre fois", "le suivant sur la liste pour le rein, qui commence à sourire", "un toboggan direct vers le four du crématorium", "la moitié de mamie restée dans le sac de l'aspirateur", "une petite marche arrière sur le témoin gênant", "des organes vendus au détail un samedi de marché", "un EHPAD sans clim en pleine canicule", "une pompe à morphine reconvertie en fontaine à cocktails", "un cannibale qui trouve que ça manque d'assaisonnement", "un avis de décès avec un code promo", "un défibrillateur à pièces", "les freins du car du club du troisième âge", "un parachute emballé par un stagiaire", "le pilote qui demande si quelqu'un sait conduire", "une ceinture de sécurité purement décorative", "un clown en soins palliatifs", "papy débranché pour recharger la trottinette", "un cercueil d'occasion, encore un peu occupé", "le bouton rouge, juste par curiosité", "une minute de silence sponsorisée"];
 const BROKERS=window.QM_BROKERS||["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];
 const MODES={f:"Famille",p:"Entre potes",h:"Hard 18+",n:"Humour noir"};
 // Hard et Humour noir ont leur propre pioche : rien des cartes famille ne doit s'y mélanger.
-const DECKS={f:[QF,AF],p:[QF.concat(QA),AF.concat(AA)],h:[QH,AH],n:[QN,AN]},Qs=m=>DECKS[m][0],As=m=>DECKS[m][1];
+const DECKS={f:[QF,AF],p:[QF.concat(QA),AF.concat(AA)],h:[QH,AH],n:[QN,AN]};
+for(const[k,v]of Object.entries(window.PLUS||{})){DECKS[k]=[DECKS[k][0].concat(v.q),DECKS[k][1].concat(v.a)]}
+const mix=(m,i)=>[...new Set([...m].flatMap(k=>DECKS[k][i]))],Qs=m=>mix(m,0),As=m=>mix(m,1),nom=m=>[...(m||"")].map(k=>MODES[k]).join(" + ");
+const IC={perso:'<circle cx="24" cy="24" r="18" fill="#c9a7ff"/><path d="M17 20v2M31 20v2M16 30q8 8 16 0"/>',f:'<path d="M6 22L24 7l18 15v20H6z" fill="#4ecdc4"/><path d="M17 29q7 8 14 0"/>',p:'<path d="M7 12h15l-3 18h-9zM26 12h15l-3 18h-9z" fill="#ffd23f"/><path d="M14 30v11M34 30v11"/>',h:'<path d="M25 4c3 11 15 14 13 27a14 14 0 01-28 0c0-7 4-10 6-15 2 4 4 5 6 5 3-5 4-11 3-17z" fill="#ff5a2b"/><path d="M18 30l5 2M30 30l-5 2M19 38q5-4 10 0"/>',n:'<path d="M24 6C12 6 7 14 7 23c0 6 3 9 7 11v8h20v-8c4-2 7-5 7-11 0-9-5-17-17-17z" fill="#f4f1ff"/><circle cx="17" cy="23" r="4" fill="#111"/><circle cx="31" cy="23" r="4" fill="#111"/><path d="M20 36v6M28 36v6"/>',jouer:'<rect x="7" y="13" width="34" height="27" rx="9" fill="#8ab4ff"/><path d="M24 13V6M17 33h14"/><circle cx="17" cy="24" r="3"/><circle cx="31" cy="24" r="3"/>',rules:'<path d="M8 9q10-4 16 3 6-7 16-3v30q-10-3-16 3-6-6-16-3z" fill="#ffb4d0"/><path d="M24 12v30"/>',hist:'<path d="M14 7h20v13a10 10 0 01-20 0z" fill="#ffd23f"/><path d="M14 11H7q0 11 9 12M34 11h7q0 11-9 12M24 30v10M16 41h16"/>',set:'<circle cx="24" cy="24" r="14" fill="#b9f27c" stroke-dasharray="7 4" stroke-width="7"/><circle cx="24" cy="24" r="6" fill="#fff"/>'};
+const ic=k=>`<svg class="ic" viewBox="0 0 48 48" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
+const T=()=>{const l=window.THEMES,id=pref.theme||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");return l.find(t=>t[0]===id)||l[0]};
 const $=id=>document.getElementById(id);
 const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));v===null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
 const rand=(n,abc="ABCDEFGHJKMNPQRSTUVWXYZ")=>Array.from({length:n},()=>abc[Math.random()*abc.length|0]).join("");
@@ -148,13 +186,13 @@ function handle(G,a){
     if(me)return;
     const gone=G.players.find(p=>p.off&&p.name.toLowerCase()===name.toLowerCase());
     if(gone){
-      const old=gone.id;gone.id=a.id;gone.off=false;
+      const old=gone.id;gone.av=a.av;gone.id=a.id;gone.off=false;
       for(const o of[G.hands,G.sub,G.votes])if(o&&old in o){o[a.id]=o[old];delete o[old]}
       if(G.judge===old)G.judge=a.id;return;
     }
     if(G.players.length>=10)return;
     let n=name,k=2;while(G.players.some(p=>p.name===n))n=name+" "+k++;
-    G.players.push({id:a.id,name:n,pts:0,dos:0});if(G.phase!=="lobby")fillHand(G,a.id);return;
+    G.players.push({id:a.id,name:n,av:a.av,pts:0,dos:0});if(G.phase!=="lobby")fillHand(G,a.id);return;
   }
   if(!me)return;
   if(a.t==="start"&&host&&G.players.length>=3&&(G.phase==="lobby"||G.phase==="end"))startGame(G);
@@ -189,7 +227,7 @@ const view=G=>{const{qp,ap,...v}=G;return v};
 function connect(broker,code,listen,onMsg){
   return new Promise((ok,ko)=>{
     if(!window.mqtt)return ko();
-    const base="quimoi-jeu/v2/"+code+"/",c=mqtt.connect(BROKERS[broker],{clientId:"qm_"+rand(12),reconnectPeriod:2000,connectTimeout:7000});
+    const base="quimoi-jeu/v3/"+code+"/",c=mqtt.connect(BROKERS[broker],{clientId:"qm_"+rand(12),reconnectPeriod:2000,connectTimeout:7000});
     let done=false;const t=setTimeout(()=>{if(!done){c.end(true);ko()}},8000);
     c.on("connect",()=>c.subscribe(base+listen,{qos:1},()=>{if(!done){done=true;clearTimeout(t);ok({pub:(k,o,retain)=>c.publish(base+k,o===null?"":JSON.stringify(o),{qos:1,retain:!!retain}),end:()=>c.end()})}}));
     c.on("message",(_,m,pk)=>{let d;try{d=JSON.parse(m.toString())}catch(e){return}onMsg(d,pk.retain)});
@@ -227,7 +265,7 @@ async function create(resume){
   if(resume){const h=store("qm-host");G=h.G;code=h.code;broker=+code[0]-2;try{link=await connect(broker,code,"a",onAct)}catch(e){}}
   else for(broker=0;broker<BROKERS.length&&!link;broker++){code=(broker+2)+rand(4);try{link=await connect(broker,code,"a",onAct)}catch(e){}}
   if(!link){G=null;err=offline;return render()}
-  if(!resume)G={code,host:uid,phase:"lobby",mode:pref.mode,target:pref.target,round:0,players:[{id:uid,name:pref.name.trim()||"Hôte",pts:0,dos:0}]};
+  if(!resume)G={code,host:uid,phase:"lobby",mode:pref.mode,target:pref.target,round:0,players:[{id:uid,name:pref.name.trim()||"Hôte",av:pref.av,pts:0,dos:0}]};
   G.players.forEach(p=>seen[p.id]=Date.now());
   N={host:true,link};err="";screen="game";broadcast();wake();
 }
@@ -239,7 +277,7 @@ async function join(code,name){
   let link;try{link=await connect(+code[0]-2,code,"s",(v,retained)=>{
     if(!N||N.host||!v||!Array.isArray(v.players))return;
     // Le relais est public : on ne fait confiance ni aux nombres ni aux types reçus
-    v.round=+v.round||0;v.target=+v.target||0;if(!MODES[v.mode])v.mode="f";v.players.forEach(p=>{p.name=String(p.name);p.pts=+p.pts||0;p.dos=+p.dos||0});
+    v.round=+v.round||0;v.target=+v.target||0;if(!/^[fphn]{1,4}$/.test(v.mode))v.mode="f";v.players.forEach(p=>{p.name=String(p.name);p.pts=+p.pts||0;p.dos=+p.dos||0});
     if(v.closed){store("qm-last",null);stop();screen="home";err="L'hôte a fermé la partie.";return render()}
     if(!retained)lastSeen=Date.now();
     if(v.players.some(p=>p.id===uid)){N.in=true;err="";screen="game";apply(v)}
@@ -247,13 +285,13 @@ async function join(code,name){
     else if(v.players.length>=10){err="La partie est complète (10 joueurs).";render()}
   })}catch(e){err=offline;return render()}
   N={link,code,name};lastSeen=Date.now();store("qm-last",{code,name});
-  link.pub("a",{t:"join",id:uid,name});wake();
+  link.pub("a",{t:"join",id:uid,name,av:pref.av});wake();
   timers.push(setTimeout(()=>{if(N&&!N.in){stop();err="Aucune réponse. Vérifie le code et demande à l'hôte de garder le jeu ouvert.";render()}},10000));
 }
 function simulate(){
   stop();
   const names=["Robot Lou","Robot Max","Robot Inès"];
-  G={code:"SIMU",host:uid,phase:"lobby",mode:pref.mode,target:3,round:0,players:[{id:uid,name:pref.name.trim()||"Toi",pts:0,dos:0}].concat(names.map((n,i)=>({id:"bot"+i,name:n,pts:0,dos:0,bot:true})))};
+  G={code:"SIMU",host:uid,phase:"lobby",mode:pref.mode,target:3,round:0,players:[{id:uid,name:pref.name.trim()||"Toi",av:pref.av,pts:0,dos:0}].concat(names.map((n,i)=>({id:"bot"+i,name:n,pts:0,dos:0,bot:true})))};
   N={host:true,sim:true,done:{}};screen="game";broadcast();
 }
 function bots(){
@@ -276,7 +314,7 @@ setInterval(()=>{
     change?broadcast():N.link.pub("s",view(G),true);
   }else{
     N.link.pub("a",{t:"ping",id:uid});
-    if(!N.in)N.link.pub("a",{t:"join",id:uid,name:N.name});
+    if(!N.in)N.link.pub("a",{t:"join",id:uid,name:N.name,av:pref.av});
     if(pending)N.link.pub("a",pending.a);
     const w=$("warn");if(w)w.textContent=Date.now()-lastSeen>15000?"L'hôte ne répond plus. Son téléphone doit rester allumé avec le jeu ouvert.":"";
   }
@@ -304,7 +342,15 @@ function record(v){
 /* ---------- Écrans ---------- */
 const btn=(a,label,cls="",v="",ex="")=>`<button class="${cls}" data-a="${a}" data-v="${esc(v)}" ${ex}>${label}</button>`;
 const head=(title,right="")=>`<div class="head">${btn("back","‹","","",'aria-label="Retour"')}<h2>${title}</h2>${right||'<span style="width:48px"></span>'}</div>`;
-const av=(p,alt)=>`<i class="av${alt?" alt":""}">${esc([...p.name][0]||"?").toUpperCase()}</i>`;
+const COL=["#ffd23f","#ff7aa8","#6ee7d2","#8ab4ff","#b9f27c","#ff9b54","#c9a7ff","#f4f1ff"];
+const YEUX=["M14 19v4M34 19v4","M11 21l7-3M30 18l7 3","M11 21q4-5 8 0M29 21q4-5 8 0","M11 17l8 8M19 17l-8 8M34 19v4","M11 20h8M29 20h8","M11 21a4 4 0 108 0a4 4 0 10-8 0M29 21a4 4 0 108 0a4 4 0 10-8 0"];
+const BOUCHE=["M14 31q10 10 20 0","M14 36q10-8 20 0","M15 33h18M27 33q0 9 6 1","M20 33a4 4 0 108 0a4 4 0 10-8 0","M14 31h20q-2 10-10 10t-10-10zM19 31v3M29 31v3","M14 34l5-3 5 4 5-4 5 3"];
+const PLUS_AV=["",'<path fill="#222" d="M12 8V-4h24V8h6v3H6V8z"/>','<path fill="#ffd23f" d="M10 10L8-4l9 7 7-9 7 9 9-7-2 14z"/>','<path fill="none" d="M7 18h34M10 18q0 9 7 8t6-8M25 18q0 9 7 8t6-8"/>','<path fill="#e0313f" d="M11 9L2 0l6 14M37 9l9-9-6 14"/>','<path fill="#5a3418" d="M3 20Q4 0 24 1t21 19Q36 6 27 13 16 4 3 20z"/>','<path fill="#222" d="M24 29q-6-5-12 2 8 4 12 0 4 4 12 0-6-7-12-2z"/>','<path fill="#ff4f9a" d="M24 4L13-3v13zM24 4l11-7v13z"/>'];
+const PARTS=[["Couleur",COL],["Yeux",YEUX],["Bouche",BOUCHE],["Accessoire",PLUS_AV]];
+const seed=name=>{const h=[...name].reduce((n,c)=>n*31+c.charCodeAt(0)>>>0,7);return[h%8,(h>>3)%6,(h>>6)%6,0]};
+const avOf=p=>PARTS.map(([,l],i)=>Math.abs((Array.isArray(p.av)?p.av:seed(p.name))[i]|0)%l.length);
+const face=([c,y,m,x])=>`<i class="av"><svg viewBox="-2 -7 52 56" fill="none" stroke="#111" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="${COL[c]}"/><path d="${YEUX[y]}"/><path d="${BOUCHE[m]}"/>${PLUS_AV[x]}</svg></i>`;
+const av=p=>face(avOf(p)),myAv=()=>avOf({name:pref.name||"Toi",av:pref.av});
 const seg=(a,opts,cur)=>`<div class="seg">${opts.map(([v,l])=>btn(a,l,String(cur)===String(v)?"go":"",v)).join("")}</div>`;
 const field=(id,value,ph,label,ex="")=>`<input id="${id}" value="${esc(value)}" placeholder="${ph}" aria-label="${label}" autocomplete="off" ${ex}>`;
 const msg=()=>`<div class="warn" role="alert">${esc(err)}</div>`;
@@ -318,15 +364,16 @@ const MOT="<h1><svg class=\"mot\" viewBox=\"-6 -112 613 148\" role=\"img\" aria-
 const V={
 home(){
   const h=store("qm-host"),l=store("qm-last");
-  return btn("son",pref.son?"Son : oui":"Son : non","roue")+`<div style="height:34px"></div>${EMB}${MOT}<p>Des cartes, des soupçons et beaucoup de mauvaise foi.</p>${msg()}
+  return `${EMB}${MOT}<p>Des cartes, des soupçons et beaucoup de mauvaise foi.</p>${msg()}
 ${h&&h.G&&h.G.phase!=="end"?btn("resume","Reprendre ma partie "+esc(h.code)):""}
 ${l&&!h?btn("again","Revenir dans la partie "+esc(l.code)):""}
-${btn("go","Créer une partie","go","create")}${btn("go","Rejoindre avec un code","","join")}
-<div class="menu">${btn("sim","<i>▶</i>Simuler<small>Tester seul avec 3 robots</small>")}${btn("go","<i>§</i>Règles<small>Une minute de lecture</small>","","rules")}${btn("theme","<i>◐</i>Thème<small>"+(dark()?"Noir":"Blanc")+", toucher pour changer</small>")}${btn("go","<i>★</i>Historique<small>"+((n=>n?n+(n>1?" parties":" partie"):"Aucune partie")((store("qm-hist")||[]).length))+"</small>","","hist")}</div>`},
-create(){return head("Nouvelle partie")+`<h3>Ton prénom</h3>${field("name",pref.name,"Prénom","Ton prénom",'maxlength="14"')}<h3>Ambiance</h3><div class="quatre">${seg("mode",Object.entries(MODES),pref.mode)}</div>${pref.mode==="h"?"<p>Très cru et sexuel. Seulement entre adultes qui sont tous partants.</p>":pref.mode==="n"?"<p>Mort, héritage et catastrophes. Pour adultes au second degré.</p>":""}<h3>Points pour gagner</h3>${seg("target",[3,5,7,10].map(n=>[n,n]),pref.target)}${msg()}${btn("create","Ouvrir le salon","go")}`},
+${btn("go","Créer une partie","go","create")}${btn("go","Rejoindre avec un code","","join")}${btn("sim",ic("jouer")+"Essayer avec 3 robots","row")}`},
+perso(){const cur=myAv();return head("Mon perso")+`<div class="big">${face(cur)}</div>`+PARTS.map(([titre,l],i)=>`<h3>${titre}</h3><div class="pick">${l.map((_,k)=>{const v=[...cur];v[i]=k;return btn("av",face(v),cur[i]===k?"on":"",i+":"+k,`aria-label="${titre} ${k+1}"`)}).join("")}</div>`).join("")+btn("hasard","Au hasard","go")},
+reglages(){return head("Paramètres")+`<h3>Thème</h3><div class="menu">${window.THEMES.map(t=>btn("theme",`<i class="dot" style="background:linear-gradient(135deg,${t[3]} 50%,${t[7]} 50%)"></i>${esc(t[1])}`,"row"+(T()[0]===t[0]?" on":""),t[0])).join("")}</div><h3>Son</h3>${btn("son",pref.son?"Son activé":"Son coupé")}`},
+create(){return head("Nouvelle partie")+`<h3>Ton prénom</h3>${field("name",pref.name,"Prénom","Ton prénom",'maxlength="14"')}<h3>Ambiance</h3><p>Coche une ou plusieurs ambiances.</p><div class="menu">${Object.entries(MODES).map(([k,l])=>btn("mode",ic(k)+l,"row"+(pref.mode.includes(k)?" on":""),k,`aria-pressed="${pref.mode.includes(k)}"`)).join("")}</div>${pref.mode.includes("h")?"<p>Très cru et sexuel. Seulement entre adultes qui sont tous partants.</p>":pref.mode.includes("n")?"<p>Mort, héritage et catastrophes. Pour adultes au second degré.</p>":""}<h3>Points pour gagner</h3>${seg("target",[3,5,7,10].map(n=>[n,n]),pref.target)}${msg()}${btn("create","Ouvrir le salon","go")}`},
 join(){return head("Rejoindre")+`<h3>Ton prénom</h3>${field("name",pref.name,"Prénom","Ton prénom",'maxlength="14"')}<h3>Code de la partie</h3>${field("code",joinCode,"Ex. 2KPQM","Code de la partie",'maxlength="5" autocapitalize="characters" style="text-align:center;font:400 2rem var(--disp);letter-spacing:.14em"')}${msg()}${btn("join","Entrer dans le salon","go")}`},
 rules(){return head("Les règles")+["Chaque manche, un joueur est le juge. Les autres voient une phrase à trou sur leur téléphone.","Chacun envoie en secret la carte qu'il trouve la plus drôle.","Le juge choisit sa préférée : son auteur gagne 1 point.","Ensuite tout le monde vote : qui ferait vraiment ça ? Le plus désigné prend 1 dossier.","Le premier au nombre de points choisi gagne. Celui qui a le plus de dossiers est le suspect numéro un."].map((t,i)=>`<div class="box">${i+1}. ${t}</div>`).join("")},
-hist(){const h=store("qm-hist")||[];return head("Historique")+(h.length?h.map(x=>`<div class="box"><b>${esc(x.d)} · ${MODES[x.mode]||""}</b><br>Le plus drôle : ${esc(x.drole)}<br>Suspect numéro un : ${esc(x.suspect)}</div>`).join(""):"<p>Vos parties terminées apparaîtront ici.</p>")},
+hist(){const h=store("qm-hist")||[];return head("Historique")+(h.length?h.map(x=>`<div class="box"><b>${esc(x.d)} · ${nom(x.mode)}</b><br>Le plus drôle : ${esc(x.drole)}<br>Suspect numéro un : ${esc(x.suspect)}</div>`).join(""):"<p>Vos parties terminées apparaîtront ici.</p>")},
 game(){
   if(!S)return head("Connexion")+"<p>On entre dans le salon…</p>";
   const me=P(S,uid),judge=P(S,S.judge),iJ=S.judge===uid,host=S.host===uid,warn=`<div class="warn" id="warn" role="alert"></div>${sim()?'<p>Simulation : les robots jouent à la place des autres.</p>':""}`;
@@ -334,7 +381,7 @@ game(){
   if(S.phase==="lobby"){
     const url=location.protocol.startsWith("http")?location.href.split("#")[0]+"#"+S.code:"";
     return head("Le salon")+warn+(sim()?"":`<div class="code">${esc(S.code)}</div>${url?`<div class="qr" id="qr" data-url="${esc(url)}"></div>${btn("copy","Copier le lien d'invitation")}`:"<p>Les autres ouvrent le jeu et tapent ce code.</p>"}`)+
-    `<h3>Joueurs (${S.players.length}/10)</h3><div class="box">${S.players.map(p=>`<div class="li">${av(p)}<b>${esc(p.name)}</b><small>${p.id===S.host?"hôte":p.off?"absent":"prêt"}</small></div>`).join("")}</div><p>${MODES[S.mode]} · premier à ${S.target} points</p>${host?btn("act",S.players.length<3?`Encore ${3-S.players.length} joueur(s)`:"Lancer la partie","go","start",S.players.length<3?"disabled":""):"<p>L'hôte lance la partie quand tout le monde est là.</p>"}`;
+    `<h3>Joueurs (${S.players.length}/10)</h3><div class="box">${S.players.map(p=>`<div class="li">${av(p)}<b>${esc(p.name)}</b><small>${p.id===S.host?"hôte":p.off?"absent":"prêt"}</small></div>`).join("")}</div><p>${nom(S.mode)} · premier à ${S.target} points</p>${host?btn("act",S.players.length<3?`Encore ${3-S.players.length} joueur(s)`:"Lancer la partie","go","start",S.players.length<3?"disabled":""):"<p>L'hôte lance la partie quand tout le monde est là.</p>"}`;
   }
   const top=head("Manche "+S.round)+warn;
   if(S.phase==="play"){
@@ -355,12 +402,13 @@ game(){
   const rank=[...S.players].sort((a,b)=>b.pts-a.pts),md=Math.max(...S.players.map(p=>p.dos));
   return head("Fin de partie")+warn+`<div class="podium">${[1,0,2].map(i=>rank[i]?`<div class="marche${i?"":" un"}">${av(rank[i])}<b style="display:block">${esc(rank[i].name)}</b><small>${rank[i].pts} pt${rank[i].pts>1?"s":""}</small></div>`:"<span></span>").join("")}</div>${md?`<div class="stamp">Suspect numéro un : ${S.players.filter(p=>p.dos===md).map(p=>esc(p.name)).join(" et ")}</div>`:""}${scores()}${host?btn("act","Revanche","go","start"):"<p>L'hôte peut lancer une revanche.</p>"}${btn("back","Quitter")}`;
 }};
-const dark=()=>pref.theme?pref.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;
+const dark=()=>!!T()[2];
 let shown="";
 function render(){
-  if(pref.theme)document.documentElement.dataset.theme=pref.theme;
+  const t=T(),root=document.documentElement;root.dataset.theme=t[2]?"dark":"light";["bg","fg","mute","card","acc","on"].forEach((k,i)=>root.style.setProperty("--"+k,t[i+3]));
   const app=$("app"),key=screen+(S?S.phase+S.round:""),focus=document.activeElement&&document.activeElement.id,y=scrollY;
   document.body.dataset.ecran=screen;app.innerHTML=V[screen]();
+  const tabs=$("tabs");tabs.hidden=!["home","perso","rules","hist","reglages"].includes(screen);tabs.innerHTML=(["home","perso","rules","hist","reglages"].includes(screen)?`${[["home","jouer","Jouer"],["perso","perso","Perso"],["rules","rules","Règles"],["hist","hist","Historique"],["reglages","set","Paramètres"]].map(([v,i,l])=>btn("go",ic(i)+l,screen===v?"on":"",v)).join("")}`:"");
   if(key!==shown){app.classList.remove("in");void app.offsetWidth;app.classList.add("in");shown=key}else{app.querySelectorAll(".a,.stamp,.voix i").forEach(e=>e.style.animation="none");scrollTo(0,y)}
   if(focus&&$(focus))$(focus).focus();
   const q=$("qr");if(q&&window.qrcode){const c=qrcode(0,"M");c.addData(q.dataset.url);c.make();q.innerHTML=c.createSvgTag({scalable:true,margin:0})}
@@ -386,8 +434,10 @@ document.addEventListener("click",e=>{
     return leave();
   }
   if(a==="son")pref.son=!pref.son;
-  if(a==="theme")pref.theme=dark()?"light":"dark";
-  if(a==="mode")pref.mode=v;
+  if(a==="av"){const[i,k]=v.split(":").map(Number),c=myAv();c[i]=k;pref.av=c}
+  if(a==="hasard")pref.av=PARTS.map(([,l])=>Math.random()*l.length|0);
+  if(a==="theme")pref.theme=v;
+  if(a==="mode"){const m=new Set(pref.mode);if(m.has(v)){if(m.size>1)m.delete(v)}else{m.add(v);if(v==="f"){m.delete("h");m.delete("n")}else if("hn".includes(v))m.delete("f")}pref.mode=[..."fphn"].filter(k=>m.has(k)).join("")}
   if(a==="target")pref.target=+v;
   store("qm-pref",pref);
   if(a==="sim")return simulate();
