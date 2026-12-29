@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0c0c0c">
+<meta name="apple-mobile-web-app-title" content="Qui, moi ?">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="alternate icon" href="favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="icone-180.png">
+<meta property="og:title" content="Qui, moi ?">
+<meta property="og:description" content="Qui est le plus susceptible ? Le jeu de soirée, chacun sur son téléphone.">
+<meta property="og:image" content="apercu.png">
+<title>Qui, moi ?</title>
+<meta name="claude:search" content="Jeu de soirée multijoueur en français : qui est le plus susceptible, avec des cartes à placer dans la phrase. Chacun joue sur son téléphone avec un code, ou on simule une partie avec des robots. Modes famille, entre potes, adultes et humour noir, thèmes noir et blanc.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>body{margin:0}:root{padding-top:env(safe-area-inset-top,0px)}[hidden]{display:none!important}</style>
+</head>
+<body>
+<style>
+:root{--bg:#f4f3f0;--fg:#0c0c0c;--mute:#55534f;--card:#ffffffd9;--line:#0c0c0c2b;--disp:'Abril Fatface',Georgia,serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#070708;--fg:#f7f6f2;--mute:#b4b2ad;--card:#161618db;--line:#ffffff2e;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#070708;--fg:#f7f6f2;--mute:#b4b2ad;--card:#161618db;--line:#ffffff2e;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--fg);font:400 16px/1.45 Figtree,system-ui,sans-serif;min-height:100vh}
+#bg,#veil{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#veil{background:var(--bg);opacity:0;transition:opacity .4s}body:not([data-ecran=home]) #veil{opacity:.7}
+main{position:relative;max-width:440px;margin:auto;display:flex;flex-direction:column;gap:12px;padding-block:14px 56px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main.in{animation:in .3s ease-out}@keyframes in{from{opacity:0;transform:translateY(14px)}}
+h1,h2,h3{font-family:var(--disp);font-weight:400;margin:0;line-height:1.12}
+h1{font-size:clamp(2.8rem,15vw,4.2rem);text-align:center}h2{font-size:1.65rem;text-align:center;text-wrap:balance}
+h3{display:flex;align-items:center;gap:10px;font-size:1.1rem;margin-top:8px}h3::after{content:"";flex:1;height:1px;background:var(--line)}
+p{margin:0;color:var(--mute);text-align:center;text-wrap:balance}
+button,input{font:inherit;color:var(--fg);width:100%;border-radius:18px;border:1px solid var(--line);background:var(--card);padding:13px 16px}
+button{font-weight:600;cursor:pointer;min-height:54px;box-shadow:0 8px 20px #0002;transition:transform .1s}
+button:active{transform:scale(.96)}button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
+button.go{background:var(--fg);color:var(--bg);border-color:var(--fg);font-weight:800;font-size:1.12rem}
+.link{background:none;border:0;box-shadow:none;text-decoration:underline;text-underline-offset:4px;color:var(--mute);min-height:40px}
+.head{display:flex;align-items:center;gap:10px}.head>button{width:auto;min-width:48px;min-height:44px;padding:6px 12px}.head h2{flex:1}
+.emb{display:block;margin:auto;width:13rem;height:13rem;filter:drop-shadow(0 14px 22px #0007)}
+.mot{display:block;width:100%;max-width:340px;margin:auto}
+.roue{position:absolute;right:16px;top:14px;width:auto;min-height:44px;padding:6px 12px;font-size:.85rem}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.menu button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;min-height:88px;font-size:1.02rem}
+.menu i{font:400 1.5rem var(--disp);font-style:normal}.menu small{font-weight:400;font-size:.8rem;color:var(--mute)}
+.seg{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:5px}
+.seg button{border:0;box-shadow:none;background:none;min-height:44px;padding:6px;font-size:.93rem}.seg button.go{background:var(--fg);color:var(--bg)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:13px 15px}
+.code{font:400 3rem var(--disp);letter-spacing:.14em;text-align:center;user-select:all;border:2px dashed var(--fg);border-radius:20px;background:var(--card);padding:8px}
+.qr{width:180px;max-width:100%;margin:auto;background:#fff;padding:10px;border-radius:16px}.qr svg{display:block;width:100%;height:auto}
+.av{display:inline-grid;place-items:center;width:34px;height:34px;flex:none;border-radius:50%;background:var(--fg);color:var(--bg);font-style:normal;font-weight:800}
+.av.alt{background:var(--card);color:var(--fg);border:2px solid var(--fg)}
+.li{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.li:first-child{border-top:0}.li b{flex:1;min-width:0;overflow-wrap:anywhere}.li small{color:var(--mute)}
+.who{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.who span{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:.76rem;max-width:64px;overflow-wrap:anywhere;text-align:center}
+.who .wait{opacity:.32}
+.q{background:var(--fg);color:var(--bg);border-radius:26px;padding:20px 20px 24px;min-height:176px;display:flex;flex-direction:column;gap:12px;box-shadow:0 18px 34px -14px #000a}
+.q small{font-weight:600;opacity:.7}.q strong{font:400 1.7rem/1.25 var(--disp);overflow-wrap:anywhere}
+.blank{display:inline-block;width:5em;border-bottom:4px solid}.fill{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
+.hand{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.a{min-height:126px;display:flex;align-items:flex-start;text-align:left;font:400 1.12rem/1.25 var(--disp);border:2px solid var(--fg);overflow-wrap:anywhere;animation:flip .35s ease-out backwards}
+.a span::first-letter{text-transform:uppercase}.a.on{background:var(--fg);color:var(--bg);transform:translateY(-6px) rotate(-1.5deg)}
+.a:disabled{opacity:1}
+.hand .a:last-child:nth-child(odd){grid-column:1/-1;min-height:78px}
+@keyframes flip{from{transform:rotateY(85deg);opacity:0}}
+.lineup{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.lineup button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px;overflow-wrap:anywhere;background:repeating-linear-gradient(var(--card) 0 15px,var(--line) 15px 16px)}
+.lineup .av{width:52px;height:52px;font:400 1.6rem var(--disp)}
+.lineup b{background:var(--bg);border:1.5px solid var(--fg);border-radius:7px;padding:0 6px;font-size:.84rem;max-width:100%}
+.lineup button.on{outline:4px solid var(--fg);outline-offset:-1px}
+.voix{display:grid;grid-template-columns:6em 1fr 1.5em;gap:8px;align-items:center;margin:6px 0}.voix span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.voix em{height:10px;border-radius:9px;background:var(--line);overflow:hidden}.voix em i{display:block;height:100%;background:var(--fg);border-radius:9px;animation:grow .7s ease-out}@keyframes grow{from{width:0}}
+.stamp{align-self:center;font:400 1.5rem var(--disp);border:4px double var(--fg);border-radius:10px;padding:4px 16px;transform:rotate(-7deg);animation:stamp .4s ease-in .2s backwards;text-align:center}
+@keyframes stamp{from{transform:scale(2.6) rotate(8deg);opacity:0}}
+.podium{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:8px;align-items:end}
+.marche{background:var(--card);border:1px solid var(--line);border-radius:18px 18px 8px 8px;text-align:center;padding:10px 4px;overflow-wrap:anywhere;min-width:0}
+.marche.un{padding-block:24px 18px;background:var(--fg);color:var(--bg)}.marche.un .av{background:var(--bg);color:var(--fg)}.marche .av{margin-bottom:4px}.marche small{display:block;opacity:.75}
+.warn{border:2px solid var(--fg);border-radius:14px;padding:8px 12px;text-align:center;font-weight:600;background:var(--card)}.warn:empty{display:none}
+#modal{position:fixed;inset:0;background:#000a;display:flex;align-items:flex-end;justify-content:center;padding:14px;z-index:10}
+#modal>div{width:100%;max-width:440px;background:var(--bg);border:1px solid var(--line);border-radius:26px;padding:20px;display:flex;flex-direction:column;gap:10px;animation:in .2s}
+.conf{position:fixed;top:-20px;width:9px;height:14px;background:var(--fg);border:1.5px solid var(--bg);outline:1px solid var(--fg);pointer-events:none;animation:fall 2.4s ease-in forwards;z-index:9}
+@keyframes fall{to{transform:translateY(110vh) rotate(620deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.conf{display:none}}
+.quatre .seg{display:grid;grid-template-columns:1fr 1fr}
+</style>
+<canvas id="bg" aria-hidden="true"></canvas><div id="veil"></div>
+<main id="app"></main>
+<div id="modal" role="dialog" aria-modal="true" hidden></div>
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.4/dist/mqtt.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script>
+const QF=["de se mettre à pleurer devant _","de dépenser tout son salaire dans _","de se disputer très sérieusement avec _","de rater son train pour _","d'oublier _ dans le bus","de devenir célèbre avec _","d'emporter _ sur une île déserte","de parler pendant une heure avec _","de se faire renvoyer pour avoir apporté _ au travail","de cacher _ sous son lit","de se cacher derrière _","de s'endormir sur _","de publier une vidéo de dix minutes sur _","de commander _ au restaurant","de survivre à une invasion de zombies avec seulement _","de casser _ et d'accuser quelqu'un d'autre","de mettre _ dans la machine à laver","de chanter une sérénade pour _","de se faire arnaquer en achetant _","d'adopter _ sans prévenir personne","d'offrir _ à Noël en pensant faire plaisir","de se perdre en suivant _","de passer à la télé avec _","de se lever à 5 h du matin pour _","de rapporter _ de ses vacances","de faire un discours ému sur _","de collectionner en secret _ (au moins douze)","de traverser toute la ville pour _","de fonder une entreprise qui vend _","de prendre en photo _ sous tous les angles","de se vanter pendant des semaines d'avoir vu _","de mettre le feu à la cuisine en préparant _"];
+const QA=["d'envoyer à son ex un long message sur _","de finir la soirée en serrant dans ses bras _","de se réveiller un dimanche avec _","de quitter quelqu'un pour _","d'inviter son patron pour lui montrer _","de mentir sur son CV en inventant _","de séduire quelqu'un en lui parlant sur _","de se marier à Las Vegas avec _","d'espionner toute la nuit _ sur les réseaux","de finir au poste pour avoir volé _","d'annuler un rendez-vous pour _","de déclarer sa flamme à 3 h du matin pour _","de danser sur une table avec _","de claquer son PEL dans _","de présenter à ses parents _","de prétexter _ pour ne pas venir à la soirée","de répondre « toi aussi » après avoir reçu _","de lancer un podcast sur _","de se faire tatouer _","de demander à être remboursé pour _"];
+const AF=["un pigeon très agressif","une raclette en plein mois d'août","la télécommande disparue","un tupperware sans couvercle","une chaussette orpheline","le chat du voisin","un nain de jardin","une notice de meuble en suédois","les restes de Noël","un groupe WhatsApp de famille","une plante morte","un aspirateur robot rebelle","la dernière part de gâteau","un slip porte-bonheur","une perruche qui répète tout","un sachet de cacahuètes entamé","la photo de classe de CM2","un caddie à roue folle","des crocs à paillettes","une tente impossible à replier","le mot de passe du Wi-Fi","un sosie raté de Johnny","une imprimante en panne","un coussin péteur","la recette secrète de mamie","un lama mal élevé","une trottinette sans freins","un ticket de caisse de deux mètres","le doudou de son enfance","une montagne de linge sale","un karaoké sans paroles","une boîte de petits pois périmée","un dauphin gonflable","la chanson qui reste dans la tête","un panneau « peinture fraîche »","une fourchette à escargots","les courses oubliées dans le coffre","un réveil qui sonne sans arrêt","une armée de canards en plastique","un fromage qui sent fort","le voisin du troisième","un déguisement de banane","une paire de jumelles","un distributeur qui garde la monnaie","la photo de profil de 2012","un yaourt à la sardine","un escargot de compétition","une cabane en carton","le pull de Noël qui gratte","un GPS qui se trompe","des pâtes trop cuites","un perroquet grossier","la facture d'électricité","un skateboard pour chien","une pieuvre câline","un puzzle avec une pièce en moins","un clown timide","une bassine de guacamole","le dentiste en vacances","un cône de chantier","une glace tombée par terre","un tracteur rose","la voix de la SNCF","un oreiller en forme de frite","des bottes en caoutchouc à talons","une statue de soi-même","un hamster insomniaque","une valise qui n'est pas la sienne","le tiroir rempli de vieux câbles","une soupe froide au chou","un abonnement à la salle jamais utilisé","une pancarte « à vendre »","un sandwich triangle","la chaise bancale","un cactus qu'on veut caresser","une tonne de papier bulle","un robot qui fait la morale","la dernière feuille de papier toilette","un gratin de brocolis","un tricycle d'occasion"];
+const AA=["son ex à 2 h du matin","un date qui parle de ses cryptos","une gueule de bois historique","le collègue qui répond à tous","un message envoyé à la mauvaise personne","la belle-mère","un crush de la boulangerie","une photo floue de soirée","le videur de la boîte","un kebab à 5 h du matin","la conseillère de la banque","un PowerPoint sur ses anciennes relations","une application de rencontre","le vocal de sept minutes","une réunion qui aurait pu être un mail","un « vu » sans réponse","le découvert du 12 du mois","une bouteille de rosé tiède","le témoin ivre du mariage","un horoscope très précis","le coloc qui ne fait jamais la vaisselle","une story supprimée trop tard","un slow gênant","le Vinted de sa sœur","une excuse beaucoup trop détaillée","un coach en développement personnel","la playlist de rupture","un faux accent italien","une résolution du 1er janvier","le livreur qu'on tutoie déjà","des lunettes de soleil à l'intérieur","un ami qui « connaît le patron »","une coupe de cheveux impulsive","le mariage d'un inconnu","un tableau Excel pour les vacances","la mère de son ex","un jacuzzi gonflable","une dette de trois euros","le selfie dans l'ascenseur","un frigo avec seulement de la moutarde","le stagiaire très motivé","une chemise hawaïenne","un « il faut qu'on parle »","une carte fidélité de fast-food","le groupe « anniversaire surprise »","un saxophoniste de rue","la géolocalisation restée activée","une sieste de quatre heures","un tonton qui raconte 1998","le code promo d'un influenceur"];
+const QH=["de crier _ au moment de jouir","de se faire surprendre en pleine action avec _","de finir à poil devant _","de s'envoyer en l'air dans les toilettes d'un bar avec _","d'envoyer un nude avec en arrière-plan _","de simuler pour vite retrouver _","de cacher dans sa table de nuit _","de ruiner un plan à trois avec _","de perdre toute envie en découvrant _","de choisir comme mot de sécurité _","d'avoir comme fantasme secret _","de s'arrêter en plein acte pour regarder _","de quitter un plan cul pour _","de coucher pour obtenir _","d'apporter au lit _","de s'exciter tout seul devant _","de se filmer au lit avec _","de débarquer au boulot avec _","de raconter à table, sans aucune gêne, _","de finir aux urgences à cause d'une histoire impliquant _","de lâcher tout son salaire pour _","de gémir de plaisir devant _","de se vanter au lit d'avoir essayé _","de rompre par texto à cause d'un détail comme _","de demander avec beaucoup de politesse _","d'oublier chez son coup d'un soir _","de pimenter son couple avec _","de se réveiller en repensant avec honte à _","de mettre dans son profil de rencontre qu'on adore _","d'offrir à la Saint-Valentin _"];
+const AH=["un sextoy qui vibre encore","un préservatif goût banane","des menottes en moumoute rose","un string léopard","un plan à trois qui finit à deux","le meilleur ami de son ex","un vibro connecté au Wi-Fi de la maison","une fessée à la spatule","un nude envoyé au groupe du boulot","un coup d'un soir qui ne veut plus partir","trente secondes chrono","une panne d'érection","un orgasme totalement simulé","un suçon de la taille d'une pizza","les chaussettes gardées pendant l'acte","un tube de lubrifiant chauffant","un gode dans le sac à main","une levrette interrompue par le livreur","un cunni qui dure depuis beaucoup trop longtemps","une pipe au goût de kebab","des préliminaires de quatre secondes","un « c'est la première fois que ça m'arrive »","une sextape filmée à la verticale","un poil coincé entre les dents","une poupée gonflable crevée","un compte OnlyFans de pieds","le voisin qui tape au mur","une paire de fesses sur la photocopieuse","un caleçon troué à un endroit stratégique","une capote introuvable après l'action","un massage « avec finition »","une bite dessinée sur le front","un gémissement qui ressemble à un klaxon","une position trouvée sur un tuto douteux","un plan cul enregistré sous « Plombier »","de la chantilly au mauvais endroit","une crampe en pleine action","un lit qui s'effondre","une photo de pénis floue à 4 h du matin","des tétons qui pointent en réunion","un pet au moment de la pénétration","un historique porno très précis","un plug anal à paillettes","une gaule du matin","un kamasutra annoté au Stabilo","une branlette express aux toilettes du bureau","un « t'as fini ? » très gênant","un porno avec un vrai scénario","la sonnette juste avant l'orgasme","un tanga oublié dans la boîte à gants","une partie de jambes en l'air sur une aire d'autoroute","un orgasme sur la machine à laver en mode essorage","un plan cul qui parle déjà mariage","un téton percé qui s'accroche au pull","des cris qui réveillent tout l'immeuble","une galoche avec beaucoup trop de langue","un 69 avec trente centimètres d'écart","un zizi très timide","des couilles qui collent en plein été","un cul qui claque","un maillot intégral en forme d'éclair","une éjaculation précoce parfaitement assumée","un vibro allumé en pleine visio","une partie de sexe sur le bureau du chef","un fantasme sur le technicien de la fibre","la culotte de la veille","un dirty talk bourré de fautes","un « insulte-moi » pris beaucoup trop au sérieux","une douche à deux avec un seul jet d'eau chaude","une capote périmée dans le portefeuille","une bouche pleine au moment de répondre au téléphone","un ex nettement meilleur au lit","la taille, qui finalement compte","un doigt qui s'est trompé de trou","une odeur de pieds en pleine action","un strip-tease qui finit par une chute","des fesses marquées par le siège des toilettes","un boxer « Joyeux Noël » en plein juillet","un sexe épilé à la cire froide","une nuit torride sur un matelas gonflable","un suçoir à clitoris en panne de batterie","une érection pendant le cours de yoga","des menottes dont on a perdu la clé","un soutien-gorge qui refuse de s'ouvrir","une sodomie négociée comme un contrat"];
+const QN=["de rire aux éclats à un enterrement devant _", "de se battre avec toute la famille pour hériter de _", "de demander à être enterré avec _", "de cacher un corps derrière _", "de survivre à la fin du monde en sacrifiant _", "de mourir bêtement en essayant de sauver _", "de vendre aux enchères _ avant même la fin des obsèques", "de hanter pour l'éternité _", "de remplacer l'éloge funèbre par un exposé sur _", "de présenter comme alibi _", "de faire disparaître les preuves avec _", "de prendre un selfie au cimetière avec _", "de léguer à toute sa famille _", "de jeter hors du canot de sauvetage _", "de manger en premier, sur une île déserte, _", "de rejoindre une secte qui vénère _", "de renverser les cendres de papy sur _", "de gâcher une veillée funèbre avec _", "de finir dans un documentaire criminel à cause d'une histoire avec _", "de pleurer davantage pour _ que pour un proche", "de faire mourir d'ennui _", "de graver sur sa tombe un hommage à _", "de devenir un méchant de film à cause d'une contrariété impliquant _", "de fêter un héritage en achetant _", "d'ouvrir la porte de la cave en pleine nuit pour aller voir _", "de négocier avec la Mort en lui proposant _", "de demander le code du Wi-Fi en pleine cérémonie devant _", "de partir le premier dans un film d'horreur à cause d'une envie de voir _", "de garder dans son congélateur _", "d'inviter à ses propres funérailles _"];
+const AN=["l'urne de papy", "un cercueil une taille trop petit", "l'héritage de tata Josiane", "une pelle toute neuve", "trois rouleaux de ruban adhésif", "un alibi en carton", "la Faucheuse en arrêt maladie", "un croque-mort hilare", "un testament raturé au feutre", "une tombe avec le Wi-Fi", "un fantôme très rancunier", "une tondeuse sans sécurité", "un parachute d'occasion", "un ascenseur qui fait un bruit bizarre", "un congélateur beaucoup trop grand", "une bâche très suspecte", "le chien qui a tout vu", "des champignons « sûrement comestibles »", "une pierre tombale avec une faute", "un héritier surprise", "une couronne de fleurs « Joyeux anniversaire »", "des cendres dans un tupperware", "une veillée funèbre avec karaoké", "un discours d'enterrement improvisé", "une assurance-vie très récente", "un témoin beaucoup trop bavard", "une secte avec carte de fidélité", "un zombie en CDI", "la fin du monde un lundi matin", "une météorite remarquablement bien visée", "une coloc avec un squelette", "un vautour très patient", "une dette que même la mort n'efface pas", "un gros bouton « ne pas appuyer »", "la photo choisie pour l'avis de décès", "un corbillard en panne", "la playlist de l'enterrement", "une ex en robe de mariée aux obsèques", "un notaire qui pouffe de rire", "un médium complètement bidon", "un GPS qui mène au ravin", "la morgue un soir de réveillon", "une dinde de Noël encore vivante", "un toast à la santé du défunt", "un cimetière à vendre sur Leboncoin", "le dernier croissant avant l'apocalypse", "un bunker avec son pire collègue", "une sorcière très susceptible", "une poupée qui cligne des yeux", "un clown dans le grenier", "une cave sans ampoule", "un « je reviens tout de suite » dans un film d'horreur", "la tronçonneuse du voisin", "une malédiction sur trois générations", "un squelette dans le placard", "la dernière place dans le canot", "une fiole étiquetée « surtout pas »", "un faire-part envoyé un peu trop tôt", "des obsèques en promotion", "la mamie qui enterre tout le monde", "un fantôme qui critique la déco", "un mort qui se réveille au pire moment", "un chèque en bois posé sur le cercueil", "une avalanche de factures", "un piranha de compagnie", "une machette de collection", "un taxidermiste trop enthousiaste", "la perruque du défunt", "un héritage composé uniquement de dettes", "un kit de survie périmé", "une tarte à la mort-aux-rats", "une autopsie en direct sur TikTok", "un enterrement de vie de garçon qui porte trop bien son nom", "la concession familiale en colocation", "un cadavre exquis, au sens propre", "une épitaphe écrite par son pire ennemi", "le karma avec un fusil à eau bénite", "un mouchoir déjà utilisé par toute l'assemblée", "une gerbe offerte par les impôts", "un arbre généalogique avec des trous suspects", "un buffet d'enterrement un peu trop réussi", "une place réservée en enfer"];
+const BROKERS=window.QM_BROKERS||["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];
+const MODES={f:"Famille",p:"Entre potes",h:"Hard 18+",n:"Humour noir"};
+// Hard et Humour noir ont leur propre pioche : rien des cartes famille ne doit s'y mélanger.
+const DECKS={f:[QF,AF],p:[QF.concat(QA),AF.concat(AA)],h:[QH,AH],n:[QN,AN]},Qs=m=>DECKS[m][0],As=m=>DECKS[m][1];
+const $=id=>document.getElementById(id);
+const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));v===null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+const rand=(n,abc="ABCDEFGHJKMNPQRSTUVWXYZ")=>Array.from({length:n},()=>abc[Math.random()*abc.length|0]).join("");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const range=n=>[...Array(n).keys()];
+const pref=Object.assign({name:"",mode:"p",target:5,theme:null,son:true},store("qm-pref"));
+let uid=store("qm-id");if(!uid){uid=rand(10);store("qm-id",uid)}
+
+/* ---------- Arbitre : seul le téléphone qui crée la partie fait tourner ces règles ---------- */
+const P=(G,id)=>G.players.find(p=>p.id===id);
+function pick(G){
+  if(!G.ap.length){const held=new Set([...Object.values(G.hands).flat(),...Object.values(G.sub)]);G.ap=shuffle(range(As(G.mode).length).filter(i=>!held.has(i)))}
+  return G.ap.pop();
+}
+const fillHand=(G,id)=>{const h=G.hands[id]||(G.hands[id]=[]);while(h.length<5)h.push(pick(G))};
+function newRound(G){
+  if(!G.qp.length)G.qp=shuffle(range(Qs(G.mode).length));
+  Object.assign(G,{phase:"play",round:G.round+1,q:G.qp.pop(),sub:{},order:[],win:null,votes:{},accused:[]});
+  G.judge=G.players[(G.round-1)%G.players.length].id;G.players.forEach(p=>fillHand(G,p.id));
+}
+function startGame(G){
+  Object.assign(G,{gid:rand(8),round:0,hands:{},sub:{},qp:shuffle(range(Qs(G.mode).length)),ap:shuffle(range(As(G.mode).length))});
+  G.players.forEach(p=>{p.pts=0;p.dos=0});newRound(G);
+}
+function tally(G){
+  const n={};Object.values(G.votes).forEach(t=>{if(P(G,t))n[t]=(n[t]||0)+1});
+  const max=Math.max(0,...Object.values(n));G.accused=max?Object.keys(n).filter(k=>n[k]===max):[];
+  G.accused.forEach(id=>P(G,id).dos++);G.phase="result";
+}
+function advance(G){
+  const ids=G.players.map(p=>p.id);
+  if(G.phase==="play"&&ids.filter(i=>i!==G.judge).every(i=>i in G.sub)){G.order=shuffle(Object.values(G.sub));G.phase="judge"}
+  if(G.phase==="vote"&&ids.every(i=>i in G.votes))tally(G);
+}
+function handle(G,a){
+  if(!a||typeof a.id!=="string")return;
+  const me=P(G,a.id),host=a.id===G.host;
+  if(a.t==="join"){
+    const name=String(a.name||"").trim().slice(0,14)||"Joueur";
+    if(me)return;
+    const gone=G.players.find(p=>p.off&&p.name.toLowerCase()===name.toLowerCase());
+    if(gone){
+      const old=gone.id;gone.id=a.id;gone.off=false;
+      for(const o of[G.hands,G.sub,G.votes])if(o&&old in o){o[a.id]=o[old];delete o[old]}
+      if(G.judge===old)G.judge=a.id;return;
+    }
+    if(G.players.length>=10)return;
+    let n=name,k=2;while(G.players.some(p=>p.name===n))n=name+" "+k++;
+    G.players.push({id:a.id,name:n,pts:0,dos:0});if(G.phase!=="lobby")fillHand(G,a.id);return;
+  }
+  if(!me)return;
+  if(a.t==="start"&&host&&G.players.length>=3&&(G.phase==="lobby"||G.phase==="end"))startGame(G);
+  if(a.t==="leave"){
+    G.players=G.players.filter(p=>p!==me);
+    if(G.phase!=="lobby"&&G.phase!=="end"){
+      delete G.hands[a.id];delete G.sub[a.id];delete G.votes[a.id];
+      if(G.players.length<3)G.phase="lobby";else if(G.judge===a.id&&(G.phase==="play"||G.phase==="judge"))newRound(G);else advance(G);
+    }
+    return;
+  }
+  if(a.r!==G.round)return;
+  if(a.t==="play"&&G.phase==="play"&&a.id!==G.judge&&!(a.id in G.sub)){
+    const h=G.hands[a.id],i=h.indexOf(a.c);if(i<0)return;h.splice(i,1);G.sub[a.id]=a.c;fillHand(G,a.id);advance(G);
+  }
+  if(a.t==="crown"&&G.phase==="judge"&&a.id===G.judge){
+    const w=Object.keys(G.sub).find(i=>G.sub[i]===a.c);if(!w||!P(G,w))return;
+    G.win={id:w,c:a.c};P(G,w).pts++;G.phase="vote";
+  }
+  if(a.t==="vote"&&G.phase==="vote"&&P(G,a.p)){G.votes[a.id]=a.p;advance(G)}
+  if(a.t==="next"&&G.phase==="result"&&(host||a.id===G.judge)){
+    if(G.players.some(p=>p.pts>=G.target))G.phase="end";else newRound(G);
+  }
+  if(a.t==="skip"&&host){
+    if(G.phase==="play"){if(Object.keys(G.sub).length){G.order=shuffle(Object.values(G.sub));G.phase="judge"}else newRound(G)}
+    else if(G.phase==="judge")newRound(G);else if(G.phase==="vote")tally(G);
+  }
+}
+const view=G=>{const{qp,ap,...v}=G;return v};
+
+/* ---------- Liaison : un relais MQTT public, ou rien du tout en simulation ---------- */
+function connect(broker,code,listen,onMsg){
+  return new Promise((ok,ko)=>{
+    if(!window.mqtt)return ko();
+    const base="quimoi-jeu/v2/"+code+"/",c=mqtt.connect(BROKERS[broker],{clientId:"qm_"+rand(12),reconnectPeriod:2000,connectTimeout:7000});
+    let done=false;const t=setTimeout(()=>{if(!done){c.end(true);ko()}},8000);
+    c.on("connect",()=>c.subscribe(base+listen,{qos:1},()=>{if(!done){done=true;clearTimeout(t);ok({pub:(k,o,retain)=>c.publish(base+k,o===null?"":JSON.stringify(o),{qos:1,retain:!!retain}),end:()=>c.end()})}}));
+    c.on("message",(_,m,pk)=>{let d;try{d=JSON.parse(m.toString())}catch(e){return}onMsg(d,pk.retain)});
+    c.on("error",()=>{});
+  });
+}
+
+/* ---------- Partie en cours sur ce téléphone ---------- */
+let S=null,N=null,G=null,screen="home",err="",sel=null,pending=null,lastSeen=0,sig="",joinCode=(location.hash.slice(1)||"").toUpperCase(),timers=[];
+const seen={},sim=()=>N&&N.sim;
+function apply(v){
+  const s=JSON.stringify(v);if(s===sig)return;sig=s;
+  const before=S;S=v;
+  if(!before||before.phase!==v.phase||before.round!==v.round){sel=null;scrollTo(0,0);if(before)cue(v)}
+  if(pending&&pending.done(v))pending=null;
+  if(v.phase==="end")record(v);
+  render();
+}
+function broadcast(){
+  const v=view(G);
+  if(N.link)N.link.pub("s",v,true),store("qm-host",{G,code:G.code});
+  apply(JSON.parse(JSON.stringify(v)));
+  if(N.sim)bots();
+}
+function act(t,extra={},done){
+  if(!N)return;const a=Object.assign({t,id:uid,r:S&&S.round},extra);
+  if(N.host){handle(G,a);broadcast()}
+  else{N.link.pub("a",a);if(done)pending={a,done}}
+}
+function stop(){timers.forEach(clearTimeout);timers=[];if(N&&N.link)N.link.end();N=S=G=pending=null;sig="";sel=null;err=""}
+async function create(resume){
+  err="Connexion…";render();
+  let link,code,broker;
+  const onAct=a=>{if(!N||!N.host||!G)return;if(a&&a.id)seen[a.id]=Date.now();if(a.t==="ping")return;handle(G,a);broadcast()};
+  if(resume){const h=store("qm-host");G=h.G;code=h.code;broker=+code[0]-2;try{link=await connect(broker,code,"a",onAct)}catch(e){}}
+  else for(broker=0;broker<BROKERS.length&&!link;broker++){code=(broker+2)+rand(4);try{link=await connect(broker,code,"a",onAct)}catch(e){}}
+  if(!link){G=null;err=offline;return render()}
+  if(!resume)G={code,host:uid,phase:"lobby",mode:pref.mode,target:pref.target,round:0,players:[{id:uid,name:pref.name.trim()||"Hôte",pts:0,dos:0}]};
+  G.players.forEach(p=>seen[p.id]=Date.now());
+  N={host:true,link};err="";screen="game";broadcast();wake();
+}
+const offline="Connexion impossible. Si tu as ouvert le jeu depuis Claude, seule la simulation marche ici : mets le fichier en ligne pour jouer à plusieurs. Sinon, vérifie ton réseau.";
+async function join(code,name){
+  code=code.toUpperCase().replace(/[^A-Z0-9]/g,"");
+  if(!/^[23][A-Z]{4}$/.test(code)||!BROKERS[+code[0]-2]){err="Ce code n'est pas valide. Il a 5 caractères, comme 2KPQM.";return render()}
+  err="Connexion…";render();
+  let link;try{link=await connect(+code[0]-2,code,"s",(v,retained)=>{
+    if(!N||N.host||!v||!Array.isArray(v.players))return;
+    // Le relais est public : on ne fait confiance ni aux nombres ni aux types reçus
+    v.round=+v.round||0;v.target=+v.target||0;if(!MODES[v.mode])v.mode="f";v.players.forEach(p=>{p.name=String(p.name);p.pts=+p.pts||0;p.dos=+p.dos||0});
+    if(v.closed){store("qm-last",null);stop();screen="home";err="L'hôte a fermé la partie.";return render()}
+    if(!retained)lastSeen=Date.now();
+    if(v.players.some(p=>p.id===uid)){N.in=true;err="";screen="game";apply(v)}
+    else if(N.in){stop();screen="home";err="Tu n'es plus dans la partie.";render()}
+    else if(v.players.length>=10){err="La partie est complète (10 joueurs).";render()}
+  })}catch(e){err=offline;return render()}
+  N={link,code,name};lastSeen=Date.now();store("qm-last",{code,name});
+  link.pub("a",{t:"join",id:uid,name});wake();
+  timers.push(setTimeout(()=>{if(N&&!N.in){stop();err="Aucune réponse. Vérifie le code et demande à l'hôte de garder le jeu ouvert.";render()}},10000));
+}
+function simulate(){
+  stop();
+  const names=["Robot Lou","Robot Max","Robot Inès"];
+  G={code:"SIMU",host:uid,phase:"lobby",mode:pref.mode,target:3,round:0,players:[{id:uid,name:pref.name.trim()||"Toi",pts:0,dos:0}].concat(names.map((n,i)=>({id:"bot"+i,name:n,pts:0,dos:0,bot:true})))};
+  N={host:true,sim:true,done:{}};screen="game";broadcast();
+}
+function bots(){
+  const g=G;
+  g.players.filter(p=>p.bot).forEach((p,k)=>{
+    const key=[g.gid,g.round,g.phase,p.id].join();if(N.done[key])return;
+    let a=null;
+    if(g.phase==="play"&&p.id!==g.judge)a=()=>({t:"play",c:shuffle([...g.hands[p.id]])[0]});
+    if(g.phase==="judge"&&p.id===g.judge)a=()=>({t:"crown",c:shuffle([...g.order])[0]});
+    if(g.phase==="vote")a=()=>({t:"vote",p:shuffle([...g.players])[0].id});
+    if(g.phase==="result"&&p.id===g.judge)return;
+    if(!a)return;N.done[key]=1;const r=g.round,ph=g.phase;
+    timers.push(setTimeout(()=>{if(G!==g||g.round!==r||g.phase!==ph)return;handle(g,Object.assign(a(),{id:p.id,r}));broadcast()},ph==="judge"?3500:900+k*700));
+  });
+}
+setInterval(()=>{
+  if(!N||N.sim)return;
+  if(N.host){
+    let change=false;G.players.forEach(p=>{const off=p.id!==uid&&Date.now()-(seen[p.id]||0)>16000;if(!!p.off!==off){p.off=off;change=true}});
+    change?broadcast():N.link.pub("s",view(G),true);
+  }else{
+    N.link.pub("a",{t:"ping",id:uid});
+    if(!N.in)N.link.pub("a",{t:"join",id:uid,name:N.name});
+    if(pending)N.link.pub("a",pending.a);
+    const w=$("warn");if(w)w.textContent=Date.now()-lastSeen>15000?"L'hôte ne répond plus. Son téléphone doit rester allumé avec le jeu ouvert.":"";
+  }
+},4000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&N){wake();if(N.host&&!N.sim)broadcast()}});
+function wake(){try{navigator.wakeLock&&navigator.wakeLock.request("screen").catch(()=>{})}catch(e){}}
+
+/* ---------- Sons, confettis, historique ---------- */
+let ac;
+function beep(notes){if(!pref.son)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();notes.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.09;o.type="triangle";o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.25)})}catch(e){}}
+function party(){if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;for(let i=0;i<60;i++){const e=document.createElement("i");e.className="conf";e.style.left=Math.random()*100+"vw";e.style.animationDelay=Math.random()*.8+"s";document.body.appendChild(e);setTimeout(()=>e.remove(),3400)}}
+function cue(v){
+  if(v.phase==="judge")beep([440,554]);
+  if(v.phase==="vote"){beep([523,659,784]);if(v.win.id===uid)party()}
+  if(v.phase==="result"){beep([196,147]);navigator.vibrate&&v.accused.includes(uid)&&navigator.vibrate(200)}
+  if(v.phase==="end"){beep([523,659,784,1047]);party()}
+  if(v.phase==="play")beep([392]);
+}
+function record(v){
+  if(sim())return;const h=store("qm-hist")||[];if(h.some(x=>x.gid===v.gid))return;
+  const top=k=>{const m=Math.max(...v.players.map(p=>p[k]));return v.players.filter(p=>p[k]===m).map(p=>p.name).join(" et ")};
+  h.unshift({gid:v.gid,d:new Date().toLocaleDateString("fr-FR"),mode:v.mode,drole:top("pts"),suspect:top("dos")});store("qm-hist",h.slice(0,20));
+}
+
+/* ---------- Écrans ---------- */
+const btn=(a,label,cls="",v="",ex="")=>`<button class="${cls}" data-a="${a}" data-v="${esc(v)}" ${ex}>${label}</button>`;
+const head=(title,right="")=>`<div class="head">${btn("back","‹","","",'aria-label="Retour"')}<h2>${title}</h2>${right||'<span style="width:48px"></span>'}</div>`;
+const av=(p,alt)=>`<i class="av${alt?" alt":""}">${esc([...p.name][0]||"?").toUpperCase()}</i>`;
+const seg=(a,opts,cur)=>`<div class="seg">${opts.map(([v,l])=>btn(a,l,String(cur)===String(v)?"go":"",v)).join("")}</div>`;
+const field=(id,value,ph,label,ex="")=>`<input id="${id}" value="${esc(value)}" placeholder="${ph}" aria-label="${label}" autocomplete="off" ${ex}>`;
+const msg=()=>`<div class="warn" role="alert">${esc(err)}</div>`;
+const prompt_=(card)=>`<div class="q"><small>Qui est le plus susceptible…</small><strong>…${esc(Qs(S.mode)[S.q]).replace("_",card!=null?`<span class="fill">${esc(As(S.mode)[card])}</span>`:'<span class="blank" aria-label="mot manquant"></span>')} ?</strong></div>`;
+const cards=(list,can)=>`<div class="hand">${list.map((c,i)=>btn("sel",`<span>${esc(As(S.mode)[c])}</span>`,"a"+(sel===c?" on":""),c,`style="animation-delay:${i*.07}s" ${can?"":"disabled"}`)).join("")}</div>`;
+const who=(list,has)=>`<div class="who">${list.map(p=>`<span class="${has(p)?"":"wait"}">${av(p)}${esc(p.name)}${p.off?" (absent)":""}</span>`).join("")}</div>`;
+const scores=()=>`<div class="box">${[...S.players].sort((a,b)=>b.pts-a.pts).map((p,i)=>`<div class="li">${av(p,i>0)}<b>${esc(p.name)}</b><small>${p.pts} point${p.pts>1?"s":""} · ${p.dos} dossier${p.dos>1?"s":""}</small></div>`).join("")}</div>`;
+const EMB="<svg class=\"emb\" aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 512 512\" ><defs><radialGradient id=\"qm-l\" cx=\".5\" cy=\".4\" r=\".62\"><stop offset=\"0\" stop-color=\"#fffefa\"/><stop offset=\".55\" stop-color=\"#cfccc6\"/><stop offset=\"1\" stop-color=\"#5c5a58\"/></radialGradient><clipPath id=\"qm-c\"><circle cx=\"256\" cy=\"256\" r=\"222\"/></clipPath></defs><circle cx=\"256\" cy=\"256\" r=\"254\" fill=\"#0c0c0c\"/><circle cx=\"256\" cy=\"256\" r=\"240\" fill=\"none\" stroke=\"#fbfaf6\" stroke-width=\"7\"/><g clip-path=\"url(#qm-c)\"><rect width=\"512\" height=\"512\" fill=\"url(#qm-l)\"/><path d=\"M256 250L556.0 250.0L553.4 289.2ZM256 250L545.8 327.6L533.2 364.8ZM256 250L515.8 400.0L494.0 432.6ZM256 250L468.1 462.1L438.6 488.0ZM256 250L406.0 509.8L370.8 527.2ZM256 250L333.6 539.8L295.2 547.4ZM256 250L256.0 550.0L216.8 547.4ZM256 250L178.4 539.8L141.2 527.2ZM256 250L106.0 509.8L73.4 488.0ZM256 250L43.9 462.1L18.0 432.6ZM256 250L-3.8 400.0L-21.2 364.8ZM256 250L-33.8 327.6L-41.4 289.2ZM256 250L-44.0 250.0L-41.4 210.8ZM256 250L-33.8 172.4L-21.2 135.2ZM256 250L-3.8 100.0L18.0 67.4ZM256 250L43.9 37.9L73.4 12.0ZM256 250L106.0 -9.8L141.2 -27.2ZM256 250L178.4 -39.8L216.8 -47.4ZM256 250L256.0 -50.0L295.2 -47.4ZM256 250L333.6 -39.8L370.8 -27.2ZM256 250L406.0 -9.8L438.6 12.0ZM256 250L468.1 37.9L494.0 67.4ZM256 250L515.8 100.0L533.2 135.2ZM256 250L545.8 172.4L553.4 210.8Z\" fill=\"#fff\" opacity=\".22\"/><path d=\"M148 520Q146 372 198 322L314 322Q366 372 364 520Z\" fill=\"#0c0c0c\"/><path d=\"M150 214L140 92Q141 78 154 86L222 140Q256 132 290 140L358 86Q371 78 372 92L362 214Q382 244 378 268L398 282L370 290L384 312L352 312Q320 352 256 354Q192 352 160 312L128 312L142 290L114 282L134 268Q130 244 150 214Z\" fill=\"#0c0c0c\"/><path d=\"M156 108L162 176Q178 152 205 142Z\" fill=\"#6d6b69\"/><path d=\"M356 108L350 176Q334 152 307 142Z\" fill=\"#6d6b69\"/><path d=\"M180 178Q203 160 232 176\" fill=\"none\" stroke=\"#fbfaf6\" stroke-width=\"7\" stroke-linecap=\"round\"/><path d=\"M282 170Q310 150 334 168\" fill=\"none\" stroke=\"#fbfaf6\" stroke-width=\"7\" stroke-linecap=\"round\"/><ellipse cx=\"214\" cy=\"232\" rx=\"36\" ry=\"40\" fill=\"#fbfaf6\"/><ellipse cx=\"223\" cy=\"235\" rx=\"24\" ry=\"29\" fill=\"#0c0c0c\"/><circle cx=\"215\" cy=\"222\" r=\"10\" fill=\"#fff\"/><circle cx=\"232\" cy=\"247\" r=\"4.5\" fill=\"#fff\"/><ellipse cx=\"298\" cy=\"232\" rx=\"36\" ry=\"40\" fill=\"#fbfaf6\"/><ellipse cx=\"307\" cy=\"235\" rx=\"24\" ry=\"29\" fill=\"#0c0c0c\"/><circle cx=\"299\" cy=\"222\" r=\"10\" fill=\"#fff\"/><circle cx=\"316\" cy=\"247\" r=\"4.5\" fill=\"#fff\"/><path d=\"M244 278Q256 272 268 278Q264 290 256 292Q248 290 244 278Z\" fill=\"#b9b6b1\"/><path d=\"M256 292Q254 309 238 308Q228 307 226 299M256 292Q258 309 274 308Q284 307 287 298\" fill=\"none\" stroke=\"#fbfaf6\" stroke-width=\"5\" stroke-linecap=\"round\"/><g stroke=\"#fbfaf6\" stroke-width=\"3.5\" stroke-linecap=\"round\" fill=\"none\" opacity=\".85\"><path d=\"M196 284L116 262M196 297L112 300M316 284L396 262M316 297L400 300\"/></g><g transform=\"translate(282 302) rotate(28)\"><path d=\"M0 0C14 -20 52 -22 78 -6C60 -4 66 4 74 8C48 22 16 18 0 0Z\" fill=\"#fbfaf6\" stroke=\"#0c0c0c\" stroke-width=\"4\" stroke-linejoin=\"round\"/><path d=\"M-4 0Q30 2 62 0M22 1L34 -10M36 1L48 -8M28 2L40 11\" fill=\"none\" stroke=\"#8b8883\" stroke-width=\"3\" stroke-linecap=\"round\"/></g><path d=\"M196 344Q256 372 316 344\" fill=\"none\" stroke=\"#fbfaf6\" stroke-width=\"12\" stroke-linecap=\"round\"/><circle cx=\"256\" cy=\"386\" r=\"28\" fill=\"#fbfaf6\" stroke=\"#0c0c0c\" stroke-width=\"6\"/><path transform=\"translate(242.7 401)\" d=\"M23.644 -25.07Q23.644 -22.586 22.424999999999997 -20.677Q21.206 -18.768 19.044 -16.79L12.097999999999999 -10.626V-7.958H10.948V-17.618Q10.948 -18.4 11.454 -18.906L14.306 -21.804Q15.64 -23.137999999999998 16.146 -24.311Q16.652 -25.483999999999998 16.652 -27.37Q16.652 -31.832 12.512 -31.832Q10.534 -31.832 9.614 -30.774Q8.693999999999999 -29.716 8.693999999999999 -28.75Q8.693999999999999 -27.784 8.97 -27.048H10.442Q10.81 -26.082 10.81 -24.725Q10.81 -23.368 9.66 -22.378999999999998Q8.51 -21.39 6.624 -21.39Q4.7379999999999995 -21.39 3.703 -22.609Q2.668 -23.828 2.668 -25.668Q2.668 -28.658 5.382 -30.682Q8.096 -32.705999999999996 13.133 -32.705999999999996Q18.169999999999998 -32.705999999999996 20.906999999999996 -30.773999999999997Q23.644 -28.842 23.644 -25.07ZM11.431000000000001 0.45999999999999996Q9.706 0.45999999999999996 8.855 -0.529Q8.004 -1.518 8.004 -3.013Q8.004 -4.508 8.924 -5.497Q9.844 -6.486 11.454 -6.486Q13.064 -6.486 14.030000000000001 -5.635Q14.996 -4.784 14.996 -3.128Q14.996 -1.472 14.076 -0.506Q13.156 0.45999999999999996 11.431000000000001 0.45999999999999996Z\" fill=\"#0c0c0c\"/><g transform=\"translate(0 4)\"><path d=\"M214 520Q202 440 236 424Q250 418 262 428Q276 422 286 436Q298 448 290 462Q282 480 276 520Z\" fill=\"#0c0c0c\" stroke=\"#77757a\" stroke-width=\"5\" stroke-linejoin=\"round\"/><path d=\"M240 430L244 452M264 430L262 453\" stroke=\"#77757a\" stroke-width=\"5\" stroke-linecap=\"round\"/></g><g transform=\"translate(146 400) scale(0.68 .68) rotate(-26)\" stroke=\"#0c0c0c\" stroke-width=\"7\" stroke-linejoin=\"round\"><path d=\"M-190 -44L-52 -32V42L-190 62Z\" fill=\"#2a2a2c\"/><path d=\"M-150 -36L-150 52\" stroke=\"#55555a\" stroke-width=\"5\"/><rect x=\"-58\" y=\"-36\" width=\"24\" height=\"82\" rx=\"7\" fill=\"#fbfaf6\"/><circle cx=\"-46\" cy=\"24\" r=\"5\" fill=\"#0c0c0c\" stroke=\"none\"/><path d=\"M-34 -26C-14 -38 8 -38 26 -30L86 -28Q102 -27 102 -13Q102 1 86 1L40 2Q52 8 49 18Q47 25 38 26Q46 32 42 40Q39 47 29 46Q34 56 23 61Q6 68 -34 38Z\" fill=\"#fbfaf6\"/><path d=\"M40 2L16 3M38 26L16 25M29 46L10 43\" fill=\"none\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M-22 -24Q2 -20 22 -4\" fill=\"none\" stroke-width=\"6\" stroke-linecap=\"round\"/></g><g transform=\"translate(366 400) scale(-0.68 .68) rotate(-26)\" stroke=\"#0c0c0c\" stroke-width=\"7\" stroke-linejoin=\"round\"><path d=\"M-190 -44L-52 -32V42L-190 62Z\" fill=\"#2a2a2c\"/><path d=\"M-150 -36L-150 52\" stroke=\"#55555a\" stroke-width=\"5\"/><rect x=\"-58\" y=\"-36\" width=\"24\" height=\"82\" rx=\"7\" fill=\"#fbfaf6\"/><circle cx=\"-46\" cy=\"24\" r=\"5\" fill=\"#0c0c0c\" stroke=\"none\"/><path d=\"M-34 -26C-14 -38 8 -38 26 -30L86 -28Q102 -27 102 -13Q102 1 86 1L40 2Q52 8 49 18Q47 25 38 26Q46 32 42 40Q39 47 29 46Q34 56 23 61Q6 68 -34 38Z\" fill=\"#fbfaf6\"/><path d=\"M40 2L16 3M38 26L16 25M29 46L10 43\" fill=\"none\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M-22 -24Q2 -20 22 -4\" fill=\"none\" stroke-width=\"6\" stroke-linecap=\"round\"/></g></g><circle cx=\"256\" cy=\"256\" r=\"222\" fill=\"none\" stroke=\"#0c0c0c\" stroke-width=\"6\"/></svg>";
+const MOT="<h1><svg class=\"mot\" viewBox=\"-6 -112 613 148\" role=\"img\" aria-label=\"Qui, moi ?\"><path fill=\"currentColor\" d=\"M5.33 -44.07Q5.33 -66.82000000000001 16.835 -79.625Q28.34 -92.43 49.400000000000006 -92.43Q70.46000000000001 -92.43 81.185 -80.275Q91.91 -68.12 91.91 -45.760000000000005Q91.91 -3.25 54.99 0.13V1.04Q62.400000000000006 1.82 65.975 5.07Q69.55 8.32 71.37 13.715Q73.19 19.11 74.62 21.060000000000002Q76.05 23.01 78.91 23.01Q83.85000000000001 23.01 84.76 12.610000000000001L87.62 12.870000000000001Q87.36 21.45 82.28999999999999 26.0Q77.22 30.55 68.185 30.55Q59.15 30.55 54.21 26.065Q49.27 21.580000000000002 46.67 12.870000000000001Q44.980000000000004 7.54 43.81 5.98Q42.64 4.42 40.82 4.42Q37.18 4.42 31.200000000000003 9.75L29.380000000000003 7.67Q34.58 2.47 41.21 1.3V0.52Q23.53 -1.3 14.43 -12.870000000000001Q5.33 -24.44 5.33 -44.07ZM65.13 -40.17V-49.79Q65.13 -73.58 62.79 -79.82000000000001Q60.190000000000005 -86.97 55.38 -88.66Q52.65 -89.7 48.75 -89.7Q44.85 -89.7 42.055 -88.66Q39.26 -87.62 37.44 -85.02000000000001Q35.620000000000005 -82.42 34.515 -79.56Q33.410000000000004 -76.7 32.76 -71.5Q31.98 -63.96 31.98 -49.27V-39.910000000000004Q31.98 -24.05 33.215 -17.355Q34.45 -10.66 36.27 -7.800000000000001Q40.300000000000004 -1.4300000000000002 48.75 -1.4300000000000002Q59.02 -1.4300000000000002 62.075 -10.075Q65.13 -18.72 65.13 -40.17ZM174.59000000000003 0.0H144.95000000000002L143.52 -9.49Q141.44 -4.29 137.345 -1.495Q133.25 1.3 125.19000000000001 1.3Q105.04 1.3 105.04 -20.41V-59.54H97.76V-61.88H129.22V-17.29Q129.22 -9.49 130.325 -7.02Q131.43 -4.55 134.745 -4.55Q138.06 -4.55 140.66000000000003 -8.58Q143.26000000000002 -12.610000000000001 143.26000000000002 -19.76V-59.54H137.28V-61.88H167.44V-2.34H174.59000000000003ZM196.3 -70.85000000000001Q189.41000000000003 -70.85000000000001 186.485 -74.36000000000001Q183.56 -77.87 183.56 -83.07Q183.56 -88.27 186.745 -91.65Q189.93 -95.03 196.43 -95.03Q202.93 -95.03 206.31 -91.975Q209.69000000000003 -88.92 209.69000000000003 -83.265Q209.69000000000003 -77.61 206.44000000000003 -74.23Q203.19000000000003 -70.85000000000001 196.3 -70.85000000000001ZM176.67000000000002 -61.88H208.52V-2.34H215.8V0.0H177.19000000000003V-2.34H184.34V-59.54H176.67000000000002ZM228.28000000000003 20.28 226.72000000000003 18.330000000000002Q234.78000000000003 11.440000000000001 237.25000000000003 7.605Q239.72000000000003 3.77 239.72000000000003 -0.845Q239.72000000000003 -5.46 235.69000000000003 -5.98L229.45000000000002 -0.39Q226.46000000000004 -1.4300000000000002 224.05500000000004 -4.095Q221.65000000000003 -6.76 221.65000000000003 -10.985Q221.65000000000003 -15.21 224.70500000000004 -18.200000000000003Q227.76000000000002 -21.19 233.15500000000003 -21.19Q238.55 -21.19 241.93 -17.03Q245.31000000000003 -12.870000000000001 245.31000000000003 -5.98Q245.31000000000003 0.91 241.28000000000003 7.28Q237.25000000000003 13.65 228.28000000000003 20.28ZM275.86 -61.88H307.19V-49.92Q311.48 -63.18 326.105 -63.18Q340.73 -63.18 343.85 -49.14Q348.4 -63.18 362.96000000000004 -63.18Q382.07 -63.18 382.07 -41.47V-2.34H389.35V0.0H353.34000000000003V-2.34H357.89V-44.59Q357.89 -54.47 356.2 -56.160000000000004Q355.42 -56.940000000000005 354.12 -56.940000000000005Q350.35 -56.940000000000005 347.49 -51.870000000000005Q344.63 -46.800000000000004 344.63 -39.0V-2.34H349.31V0.0H315.9V-2.34H320.45V-44.59Q320.45 -54.47 318.76 -56.160000000000004Q317.98 -56.940000000000005 316.68 -56.940000000000005Q313.04 -56.940000000000005 310.115 -51.415000000000006Q307.19 -45.89 307.19 -38.22V-2.34H311.87V0.0H275.86V-2.34H283.01V-59.54H275.86ZM433.29 -25.61V-36.660000000000004Q433.29 -49.27 431.925 -55.05500000000001Q430.56 -60.84 425.62 -60.84Q422.76 -60.84 421.005 -59.215Q419.25 -57.59 418.47 -53.82Q417.3 -47.97 417.3 -36.01V-25.87Q417.3 -11.700000000000001 418.145 -8.84Q418.99 -5.98 419.9 -4.16Q421.33 -1.04 425.49 -1.04Q430.56 -1.04 432.12 -6.890000000000001Q433.29 -11.05 433.29 -25.61ZM458.25 -31.85Q458.25 1.3 425.23 1.3Q408.98 1.3 400.65999999999997 -7.02Q392.34 -15.34 392.34 -30.875Q392.34 -46.410000000000004 401.245 -54.795Q410.15 -63.18 426.27 -63.18Q442.39 -63.18 450.32 -55.445Q458.25 -47.71 458.25 -31.85ZM481.0 -70.85000000000001Q474.11 -70.85000000000001 471.18500000000006 -74.36000000000001Q468.26000000000005 -77.87 468.26000000000005 -83.07Q468.26000000000005 -88.27 471.44500000000005 -91.65Q474.63000000000005 -95.03 481.13000000000005 -95.03Q487.63000000000005 -95.03 491.01000000000005 -91.975Q494.39000000000004 -88.92 494.39000000000004 -83.265Q494.39000000000004 -77.61 491.14000000000004 -74.23Q487.89000000000004 -70.85000000000001 481.0 -70.85000000000001ZM461.37 -61.88H493.22V-2.34H500.50000000000006V0.0H461.89000000000004V-2.34H469.04V-59.54H461.37ZM592.0200000000001 -70.85000000000001Q592.0200000000001 -63.830000000000005 588.575 -58.435Q585.13 -53.04 579.0200000000001 -47.45L559.3900000000001 -30.03V-22.490000000000002H556.1400000000001V-49.79Q556.1400000000001 -52.0 557.57 -53.43L565.63 -61.620000000000005Q569.4000000000001 -65.39 570.83 -68.705Q572.26 -72.02 572.26 -77.35000000000001Q572.26 -89.96000000000001 560.5600000000001 -89.96000000000001Q554.97 -89.96000000000001 552.3700000000001 -86.97Q549.7700000000001 -83.98 549.7700000000001 -81.25Q549.7700000000001 -78.52 550.5500000000001 -76.44H554.71Q555.75 -73.71000000000001 555.75 -69.875Q555.75 -66.04 552.5 -63.245000000000005Q549.25 -60.45 543.9200000000001 -60.45Q538.59 -60.45 535.665 -63.895Q532.74 -67.34 532.74 -72.54Q532.74 -80.99000000000001 540.4100000000001 -86.71000000000001Q548.08 -92.43 562.315 -92.43Q576.5500000000001 -92.43 584.2850000000001 -86.97Q592.0200000000001 -81.51 592.0200000000001 -70.85000000000001ZM557.505 1.3Q552.63 1.3 550.225 -1.495Q547.82 -4.29 547.82 -8.515Q547.82 -12.74 550.4200000000001 -15.535Q553.0200000000001 -18.330000000000002 557.57 -18.330000000000002Q562.12 -18.330000000000002 564.85 -15.925Q567.58 -13.52 567.58 -8.84Q567.58 -4.16 564.98 -1.4300000000000002Q562.38 1.3 557.505 1.3Z\"/></svg></h1>";
+
+const V={
+home(){
+  const h=store("qm-host"),l=store("qm-last");
+  return btn("son",pref.son?"Son : oui":"Son : non","roue")+`<div style="height:34px"></div>${EMB}${MOT}<p>Des cartes, des soupçons et beaucoup de mauvaise foi.</p>${msg()}
+${h&&h.G&&h.G.phase!=="end"?btn("resume","Reprendre ma partie "+esc(h.code)):""}
+${l&&!h?btn("again","Revenir dans la partie "+esc(l.code)):""}
+${btn("go","Créer une partie","go","create")}${btn("go","Rejoindre avec un code","","join")}
+<div class="menu">${btn("sim","<i>▶</i>Simuler<small>Tester seul avec 3 robots</small>")}${btn("go","<i>§</i>Règles<small>Une minute de lecture</small>","","rules")}${btn("theme","<i>◐</i>Thème<small>"+(dark()?"Noir":"Blanc")+", toucher pour changer</small>")}${btn("go","<i>★</i>Historique<small>"+((n=>n?n+(n>1?" parties":" partie"):"Aucune partie")((store("qm-hist")||[]).length))+"</small>","","hist")}</div>`},
+create(){return head("Nouvelle partie")+`<h3>Ton prénom</h3>${field("name",pref.name,"Prénom","Ton prénom",'maxlength="14"')}<h3>Ambiance</h3><div class="quatre">${seg("mode",Object.entries(MODES),pref.mode)}</div>${pref.mode==="h"?"<p>Très cru et sexuel. Seulement entre adultes qui sont tous partants.</p>":pref.mode==="n"?"<p>Mort, héritage et catastrophes. Pour adultes au second degré.</p>":""}<h3>Points pour gagner</h3>${seg("target",[3,5,7,10].map(n=>[n,n]),pref.target)}${msg()}${btn("create","Ouvrir le salon","go")}`},
+join(){return head("Rejoindre")+`<h3>Ton prénom</h3>${field("name",pref.name,"Prénom","Ton prénom",'maxlength="14"')}<h3>Code de la partie</h3>${field("code",joinCode,"Ex. 2KPQM","Code de la partie",'maxlength="5" autocapitalize="characters" style="text-align:center;font:400 2rem var(--disp);letter-spacing:.14em"')}${msg()}${btn("join","Entrer dans le salon","go")}`},
+rules(){return head("Les règles")+["Chaque manche, un joueur est le juge. Les autres voient une phrase à trou sur leur téléphone.","Chacun envoie en secret la carte qu'il trouve la plus drôle.","Le juge choisit sa préférée : son auteur gagne 1 point.","Ensuite tout le monde vote : qui ferait vraiment ça ? Le plus désigné prend 1 dossier.","Le premier au nombre de points choisi gagne. Celui qui a le plus de dossiers est le suspect numéro un."].map((t,i)=>`<div class="box">${i+1}. ${t}</div>`).join("")},
+hist(){const h=store("qm-hist")||[];return head("Historique")+(h.length?h.map(x=>`<div class="box"><b>${esc(x.d)} · ${MODES[x.mode]||""}</b><br>Le plus drôle : ${esc(x.drole)}<br>Suspect numéro un : ${esc(x.suspect)}</div>`).join(""):"<p>Vos parties terminées apparaîtront ici.</p>")},
+game(){
+  if(!S)return head("Connexion")+"<p>On entre dans le salon…</p>";
+  const me=P(S,uid),judge=P(S,S.judge),iJ=S.judge===uid,host=S.host===uid,warn=`<div class="warn" id="warn" role="alert"></div>${sim()?'<p>Simulation : les robots jouent à la place des autres.</p>':""}`;
+  const skip=label=>host&&!sim()?btn("act",label,"link","skip"):"";
+  if(S.phase==="lobby"){
+    const url=location.protocol.startsWith("http")?location.href.split("#")[0]+"#"+S.code:"";
+    return head("Le salon")+warn+(sim()?"":`<div class="code">${esc(S.code)}</div>${url?`<div class="qr" id="qr" data-url="${esc(url)}"></div>${btn("copy","Copier le lien d'invitation")}`:"<p>Les autres ouvrent le jeu et tapent ce code.</p>"}`)+
+    `<h3>Joueurs (${S.players.length}/10)</h3><div class="box">${S.players.map(p=>`<div class="li">${av(p)}<b>${esc(p.name)}</b><small>${p.id===S.host?"hôte":p.off?"absent":"prêt"}</small></div>`).join("")}</div><p>${MODES[S.mode]} · premier à ${S.target} points</p>${host?btn("act",S.players.length<3?`Encore ${3-S.players.length} joueur(s)`:"Lancer la partie","go","start",S.players.length<3?"disabled":""):"<p>L'hôte lance la partie quand tout le monde est là.</p>"}`;
+  }
+  const top=head("Manche "+S.round)+warn;
+  if(S.phase==="play"){
+    const others=S.players.filter(p=>p.id!==S.judge),sent=uid in S.sub,mine=S.hands[uid]||[];
+    return top+`<p>${iJ?"<b>Tu es le juge.</b> Lis la phrase à voix haute.":`Juge : <b>${esc(judge.name)}</b>`}</p>${prompt_(sent?S.sub[uid]:!iJ&&sel!=null?sel:null)}`+
+    (iJ||sent?`<p>${iJ?"Les cartes arrivent…":"Carte envoyée. On attend les autres."}</p>${who(others,p=>p.id in S.sub)}`:cards(mine,true)+btn("send",pending?"Envoi…":"Envoyer ma carte","go","",sel==null?"disabled":""))+skip("Passer sans attendre les absents");
+  }
+  if(S.phase==="judge")return top+`<h2>${iJ?"La plus drôle ?":esc(judge.name)+" choisit…"}</h2>${prompt_(sel)}${cards(S.order,iJ)}${iJ?btn("crown","C'est celle-là","go","",sel==null?"disabled":""):""}${skip("Le juge ne répond pas : changer de manche")}`;
+  if(S.phase==="vote"){
+    const voted=uid in S.votes;
+    return top+`<h2>Point pour ${esc(P(S,S.win.id)?.name||"un absent")} !</h2>${prompt_(S.win.c)}<h3>Et en vrai, qui ?</h3>`+
+    (voted?`<p>Vote enregistré. On attend les autres.</p>${who(S.players,p=>p.id in S.votes)}`:`<div class="lineup">${S.players.map(p=>btn("sel",`${av(p)}<b>${esc(p.name)}</b>`,sel===p.id?"on":"",p.id)).join("")}</div>${btn("vote",pending?"Envoi…":"Voter en secret","go","",sel==null?"disabled":"")}`)+skip("Dépouiller sans attendre");
+  }
+  if(S.phase==="result"){
+    const n=id=>Object.values(S.votes).filter(t=>t===id).length,max=Math.max(1,...S.players.map(p=>n(p.id))),names=S.accused.map(i=>esc(P(S,i)?.name||""));
+    return top+`<div class="stamp">${names.length?"Suspect : "+names.join(" et "):"Aucun suspect"}</div>${prompt_(S.win.c)}<div class="box">${[...S.players].sort((a,b)=>n(b.id)-n(a.id)).map(p=>`<div class="voix"><span>${esc(p.name)}</span><em><i style="width:${n(p.id)/max*100}%"></i></em><b>${n(p.id)}</b></div>`).join("")}</div>${scores()}${host||iJ?btn("act",S.players.some(p=>p.pts>=S.target)?"Voir le podium":"Manche suivante","go","next"):"<p>La suite arrive…</p>"}`;
+  }
+  const rank=[...S.players].sort((a,b)=>b.pts-a.pts),md=Math.max(...S.players.map(p=>p.dos));
+  return head("Fin de partie")+warn+`<div class="podium">${[1,0,2].map(i=>rank[i]?`<div class="marche${i?"":" un"}">${av(rank[i])}<b style="display:block">${esc(rank[i].name)}</b><small>${rank[i].pts} pt${rank[i].pts>1?"s":""}</small></div>`:"<span></span>").join("")}</div>${md?`<div class="stamp">Suspect numéro un : ${S.players.filter(p=>p.dos===md).map(p=>esc(p.name)).join(" et ")}</div>`:""}${scores()}${host?btn("act","Revanche","go","start"):"<p>L'hôte peut lancer une revanche.</p>"}${btn("back","Quitter")}`;
+}};
+const dark=()=>pref.theme?pref.theme==="dark":matchMedia("(prefers-color-scheme:dark)").matches;
+let shown="";
+function render(){
+  if(pref.theme)document.documentElement.dataset.theme=pref.theme;
+  const app=$("app"),key=screen+(S?S.phase+S.round:""),focus=document.activeElement&&document.activeElement.id,y=scrollY;
+  document.body.dataset.ecran=screen;app.innerHTML=V[screen]();
+  if(key!==shown){app.classList.remove("in");void app.offsetWidth;app.classList.add("in");shown=key}else{app.querySelectorAll(".a,.stamp,.voix i").forEach(e=>e.style.animation="none");scrollTo(0,y)}
+  if(focus&&$(focus))$(focus).focus();
+  const q=$("qr");if(q&&window.qrcode){const c=qrcode(0,"M");c.addData(q.dataset.url);c.make();q.innerHTML=c.createSvgTag({scalable:true,margin:0})}
+}
+function ask(text,yes,fn){
+  const m=$("modal");m.hidden=false;m.innerHTML=`<div><h2>${text}</h2><button class="go" id="myes">${yes}</button><button id="mno">Annuler</button></div>`;
+  $("myes").onclick=e=>{e.stopPropagation();m.hidden=true;fn()};$("mno").onclick=e=>{e.stopPropagation();m.hidden=true};
+}
+function leave(){
+  if(N&&!N.sim){
+    if(N.host){N.link.pub("s",{closed:true,players:[]},false);N.link.pub("s",null,true);store("qm-host",null)}
+    else{N.link.pub("a",{t:"leave",id:uid});store("qm-last",null)}
+  }
+  stop();screen="home";render();
+}
+document.addEventListener("input",e=>{if(e.target.id==="name"){pref.name=e.target.value;store("qm-pref",pref)}if(e.target.id==="code")joinCode=e.target.value});
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button[data-a]");if(!b)return;
+  const a=b.dataset.a,v=b.dataset.v;
+  if(a==="go"){screen=v;err=""}
+  if(a==="back"){
+    if(screen==="game"&&N&&!N.sim)return ask(N.host?"Fermer la partie pour tout le monde ?":"Quitter la partie ?",N.host?"Fermer la partie":"Quitter",leave);
+    return leave();
+  }
+  if(a==="son")pref.son=!pref.son;
+  if(a==="theme")pref.theme=dark()?"light":"dark";
+  if(a==="mode")pref.mode=v;
+  if(a==="target")pref.target=+v;
+  store("qm-pref",pref);
+  if(a==="sim")return simulate();
+  if(a==="create"){if(err==="Connexion…")return;if(!pref.name.trim()){err="Écris d'abord ton prénom.";return render()}stop();return create()}
+  if(a==="resume"){stop();screen="create";return create(true)}
+  if(a==="join"||a==="again"){
+    if(err==="Connexion…")return;const l=store("qm-last");
+    const code=a==="again"?l.code:joinCode,name=a==="again"?l.name:pref.name.trim();
+    if(!name){err="Écris d'abord ton prénom.";return render()}stop();screen="join";joinCode=code;return join(code,name);
+  }
+  if(a==="copy"){const url=$("qr").dataset.url;(navigator.clipboard?navigator.clipboard.writeText(url):Promise.reject()).then(()=>b.textContent="Lien copié",()=>b.textContent=url);return}
+  if(a==="sel"){sel=S.phase==="vote"?v:+v;beep([660])}
+  if(a==="send"&&sel!=null){const r=S.round;act("play",{c:sel},s=>s.round!==r||s.phase!=="play"||uid in s.sub)}
+  if(a==="crown"&&sel!=null){const r=S.round;act("crown",{c:sel},s=>s.round!==r||s.phase!=="judge")}
+  if(a==="vote"&&sel!=null){const r=S.round;act("vote",{p:sel},s=>s.round!==r||s.phase!=="vote"||uid in s.votes)}
+  if(a==="act"){const r=S.round,ph=S.phase;return act(v,{},s=>s.round!==r||s.phase!==ph)}
+  render();
+});
+
+/* ---------- Décor : une ville la nuit et une lampe d'interrogatoire, en noir ou en blanc ---------- */
+function decor(){
+  const c=$("bg"),x=c.getContext("2d"),still=matchMedia("(prefers-reduced-motion:reduce)").matches;
+  let W,H,last=0;
+  const seed=n=>{const s=Math.sin(n*91.7)*43758.5;return s-Math.floor(s)};
+  function size(){const d=Math.min(2,devicePixelRatio||1);W=c.clientWidth;H=c.clientHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0)}
+  function draw(t){
+    const n=dark(),ink=a=>n?`rgba(255,255,255,${a})`:`rgba(0,0,0,${a})`;
+    x.clearRect(0,0,W,H);
+    const sw=Math.sin(t/2600)*.16;
+    x.save();x.translate(W/2,-20);x.rotate(sw);
+    const g=x.createLinearGradient(0,0,0,H*.8);g.addColorStop(0,ink(n?.2:.1));g.addColorStop(1,ink(0));
+    x.fillStyle=g;x.beginPath();x.moveTo(-14,30);x.lineTo(14,30);x.lineTo(W*.55,H*.85);x.lineTo(-W*.55,H*.85);x.fill();
+    x.fillStyle=ink(.75);x.beginPath();x.arc(0,34,20,Math.PI,0);x.fill();x.restore();
+    for(let i=0;i<60;i++){x.fillStyle=ink(.12+.28*Math.abs(Math.sin(t/900+i)));x.fillRect(seed(i)*W,seed(i+99)*H*.6,1.6,1.6)}
+    for(let i=0;i<9;i++){
+      const y=((seed(i+7)*H-t*(.008+seed(i)*.01))%(H+80)+H+80)%(H+80)-40,px=seed(i+31)*W;
+      x.save();x.translate(px,y);x.rotate(Math.sin(t/1800+i)*.5);x.strokeStyle=ink(.2);x.lineWidth=1.5;x.strokeRect(-13,-19,26,38);x.fillStyle=ink(.22);x.font="20px Georgia";x.textAlign="center";x.fillText("?",0,7);x.restore();
+    }
+    let px=0,i=0;
+    while(px<W){
+      const w=34+seed(i+3)*46,h=50+seed(i+11)*H*.16;
+      x.fillStyle=n?"#000":"#1b1b1b";x.fillRect(px,H-h,w-3,h);
+      for(let a=0;a<3;a++)for(let b=0;b<6;b++)if(seed(i*31+a*7+b)>.74&&b*16+22<h){x.fillStyle=`rgba(255,255,255,${.35+.3*Math.sin(t/1300+i+b)})`;x.fillRect(px+7+a*11,H-h+10+b*16,5,8)}
+      px+=w;i++;
+    }
+  }
+  function loop(t){if(t-last>40&&!document.hidden){draw(t);last=t}requestAnimationFrame(loop)}
+  size();addEventListener("resize",()=>{size();draw(last)});
+  if(still){draw(0);document.addEventListener("click",()=>draw(0))}else requestAnimationFrame(loop);
+}
+if(/^[23][A-Z]{4}$/.test(joinCode))screen="join";else joinCode="";
+render();decor();
+</script>
+</body>
+</html>
